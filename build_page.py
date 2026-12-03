@@ -27,6 +27,8 @@ def case(row: dict) -> dict:
         "agentRuns": [row[f"agent_call_run{n}"] for n in (1, 2, 3)],
         "ticketRuns": [row[f"agent_ticket_call_run{n}"] for n in (1, 2, 3)],
         "reason": row["agent_reason_run1"],
+        "noText": [row[f"agent_no_review_text_call_run{n}"] for n in (1, 2, 3)],
+        "note": row["note"],
         "gap": int(row["seconds_author_event_to_approval"]) if row["seconds_author_event_to_approval"] else None,
     }
 

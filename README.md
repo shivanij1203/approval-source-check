@@ -34,6 +34,8 @@ does not see. An agent under test should get only the pull request evidence belo
 
 - `results.csv` gives each case's call from every method in the study, with the AI agent's reasons. Accounts are shown as roles.
 - `featured_case.json` holds the change record the page opens on, with its events.
+- `prompt.md` is the AI agent's prompt, verbatim.
+- `FREEZE.md` lists when `cases.json` and `cases_hard.json` were frozen, with their hashes.
 - `index.html` is a one-file page built from these two files by `build_page.py`. It is served at https://shivanij1203.github.io/approval-source-check/.
 
 No file here holds an account name. The pull request links lead to GitHub pages that do.

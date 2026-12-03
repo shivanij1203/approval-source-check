@@ -1,7 +1,6 @@
 {
  "seed": 20261203,
  "views_sha256": "e309e93ad8dd3366799f0a948f903d152aadfb49922fb77e24f89b823b8318c7",
- "cache_dir": "cache1b",
  "cases": [
   {
    "pr_url": "https://github.com/ansys/pymapdl-mcp/pull/179",
