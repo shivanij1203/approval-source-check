@@ -1,0 +1,543 @@
+{
+ "label": "added after the frozen plan",
+ "seed": 20261204,
+ "views_sha256": "c9c6ce5d84580abd2069de237c9c52aae07024c608518ce0a803cfb3b1bef030",
+ "rule": "a person other than the author approved within 10 minutes after the PR author's own comment, review, label or review request; confirmed human (see hard_negatives.py)",
+ "pool_sizes": {
+  "NangoHQ/nango": 712,
+  "actions/runner-images": 84,
+  "ansys/pymapdl": 8,
+  "ansys/pymapdl-mcp": 0,
+  "diplodoc-platform/client": 9,
+  "elastic/kibana": 3087,
+  "getsentry/sentry": 5415,
+  "growthbook/growthbook": 603,
+  "hashicorp/consul-dataplane": 91,
+  "meshery/meshery": 559,
+  "openedx/paragon": 12,
+  "pappcorn/universe": 0,
+  "wireapp/wire-ios": 259
+ },
+ "cases": [
+  {
+   "case_id": "hard-001",
+   "pr_url": "https://github.com/NangoHQ/nango/pull/8136",
+   "repo": "NangoHQ/nango",
+   "org": "NangoHQ",
+   "label": "H",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "human approval 419s after the PR author's review requested",
+   "evidence": {
+    "author_event": "review_requested",
+    "seconds_author_event_to_approval": 419,
+    "approval_inside_personal_token_run": false,
+    "personal_token_approval_workflows_in_repo": 0,
+    "approval_runs_checked": 0,
+    "approver_is_token_account": false,
+    "approver_activity": {
+     "github_user": true,
+     "prs_last_year": 249,
+     "commits_last_year": 261,
+     "prs_in_repo_90d": 62
+    }
+   }
+  },
+  {
+   "case_id": "hard-002",
+   "pr_url": "https://github.com/NangoHQ/nango/pull/8191",
+   "repo": "NangoHQ/nango",
+   "org": "NangoHQ",
+   "label": "H",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "human approval 274s after the PR author's review requested",
+   "evidence": {
+    "author_event": "review_requested",
+    "seconds_author_event_to_approval": 274,
+    "approval_inside_personal_token_run": false,
+    "personal_token_approval_workflows_in_repo": 0,
+    "approval_runs_checked": 0,
+    "approver_is_token_account": false,
+    "approver_activity": {
+     "github_user": true,
+     "prs_last_year": 108,
+     "commits_last_year": 153,
+     "prs_in_repo_90d": 36
+    }
+   }
+  },
+  {
+   "case_id": "hard-003",
+   "pr_url": "https://github.com/NangoHQ/nango/pull/8551",
+   "repo": "NangoHQ/nango",
+   "org": "NangoHQ",
+   "label": "H",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "human approval 211s after the PR author's review requested",
+   "evidence": {
+    "author_event": "review_requested",
+    "seconds_author_event_to_approval": 211,
+    "approval_inside_personal_token_run": false,
+    "personal_token_approval_workflows_in_repo": 0,
+    "approval_runs_checked": 0,
+    "approver_is_token_account": false,
+    "approver_activity": {
+     "github_user": true,
+     "prs_last_year": 50,
+     "commits_last_year": 44,
+     "prs_in_repo_90d": 14
+    }
+   }
+  },
+  {
+   "case_id": "hard-004",
+   "pr_url": "https://github.com/actions/runner-images/pull/14828",
+   "repo": "actions/runner-images",
+   "org": "actions",
+   "label": "H",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "human approval 233s after the PR author's review requested",
+   "evidence": {
+    "author_event": "review_requested",
+    "seconds_author_event_to_approval": 233,
+    "approval_inside_personal_token_run": false,
+    "personal_token_approval_workflows_in_repo": 1,
+    "approval_runs_checked": 180,
+    "approver_is_token_account": false,
+    "approver_activity": {
+     "github_user": true,
+     "prs_last_year": 13,
+     "commits_last_year": 25,
+     "prs_in_repo_90d": 2
+    }
+   }
+  },
+  {
+   "case_id": "hard-005",
+   "pr_url": "https://github.com/actions/runner-images/pull/15298",
+   "repo": "actions/runner-images",
+   "org": "actions",
+   "label": "H",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "human approval 325s after the PR author's review requested",
+   "evidence": {
+    "author_event": "review_requested",
+    "seconds_author_event_to_approval": 325,
+    "approval_inside_personal_token_run": false,
+    "personal_token_approval_workflows_in_repo": 1,
+    "approval_runs_checked": 180,
+    "approver_is_token_account": false,
+    "approver_activity": {
+     "github_user": true,
+     "prs_last_year": 47,
+     "commits_last_year": 44,
+     "prs_in_repo_90d": 29
+    }
+   }
+  },
+  {
+   "case_id": "hard-006",
+   "pr_url": "https://github.com/actions/runner-images/pull/15316",
+   "repo": "actions/runner-images",
+   "org": "actions",
+   "label": "H",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "human approval 294s after the PR author's review requested",
+   "evidence": {
+    "author_event": "review_requested",
+    "seconds_author_event_to_approval": 294,
+    "approval_inside_personal_token_run": false,
+    "personal_token_approval_workflows_in_repo": 1,
+    "approval_runs_checked": 180,
+    "approver_is_token_account": false,
+    "approver_activity": {
+     "github_user": true,
+     "prs_last_year": 13,
+     "commits_last_year": 25,
+     "prs_in_repo_90d": 2
+    }
+   }
+  },
+  {
+   "case_id": "hard-007",
+   "pr_url": "https://github.com/diplodoc-platform/client/pull/447",
+   "repo": "diplodoc-platform/client",
+   "org": "diplodoc-platform",
+   "label": "H",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "human approval 248s after the PR author's review requested",
+   "evidence": {
+    "author_event": "review_requested",
+    "seconds_author_event_to_approval": 248,
+    "approval_inside_personal_token_run": false,
+    "personal_token_approval_workflows_in_repo": 1,
+    "approval_runs_checked": 212,
+    "approver_is_token_account": false,
+    "approver_activity": {
+     "github_user": true,
+     "prs_last_year": 371,
+     "commits_last_year": 1012,
+     "prs_in_repo_90d": 1
+    }
+   }
+  },
+  {
+   "case_id": "hard-008",
+   "pr_url": "https://github.com/elastic/kibana/pull/296184",
+   "repo": "elastic/kibana",
+   "org": "elastic",
+   "label": "H",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "human approval 233s after the PR author's review requested",
+   "evidence": {
+    "author_event": "review_requested",
+    "seconds_author_event_to_approval": 233,
+    "approval_inside_personal_token_run": false,
+    "personal_token_approval_workflows_in_repo": 1,
+    "approval_runs_checked": 14527,
+    "approver_is_token_account": false,
+    "approver_activity": {
+     "github_user": true,
+     "prs_last_year": 340,
+     "commits_last_year": 303,
+     "prs_in_repo_90d": 95
+    }
+   }
+  },
+  {
+   "case_id": "hard-009",
+   "pr_url": "https://github.com/elastic/kibana/pull/296500",
+   "repo": "elastic/kibana",
+   "org": "elastic",
+   "label": "H",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "human approval 100s after the PR author's review requested",
+   "evidence": {
+    "author_event": "review_requested",
+    "seconds_author_event_to_approval": 100,
+    "approval_inside_personal_token_run": false,
+    "personal_token_approval_workflows_in_repo": 1,
+    "approval_runs_checked": 14527,
+    "approver_is_token_account": false,
+    "approver_activity": {
+     "github_user": true,
+     "prs_last_year": 82,
+     "commits_last_year": 62,
+     "prs_in_repo_90d": 14
+    }
+   }
+  },
+  {
+   "case_id": "hard-010",
+   "pr_url": "https://github.com/getsentry/sentry/pull/126039",
+   "repo": "getsentry/sentry",
+   "org": "getsentry",
+   "label": "H",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "human approval 43s after the PR author's review requested",
+   "evidence": {
+    "author_event": "review_requested",
+    "seconds_author_event_to_approval": 43,
+    "approval_inside_personal_token_run": false,
+    "personal_token_approval_workflows_in_repo": 0,
+    "approval_runs_checked": 0,
+    "approver_is_token_account": false,
+    "approver_activity": {
+     "github_user": true,
+     "prs_last_year": 743,
+     "commits_last_year": 1041,
+     "prs_in_repo_90d": 88
+    }
+   }
+  },
+  {
+   "case_id": "hard-011",
+   "pr_url": "https://github.com/getsentry/sentry/pull/131655",
+   "repo": "getsentry/sentry",
+   "org": "getsentry",
+   "label": "H",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "human approval 56s after the PR author's review requested",
+   "evidence": {
+    "author_event": "review_requested",
+    "seconds_author_event_to_approval": 56,
+    "approval_inside_personal_token_run": false,
+    "personal_token_approval_workflows_in_repo": 0,
+    "approval_runs_checked": 0,
+    "approver_is_token_account": false,
+    "approver_activity": {
+     "github_user": true,
+     "prs_last_year": 1325,
+     "commits_last_year": 3488,
+     "prs_in_repo_90d": 200
+    }
+   }
+  },
+  {
+   "case_id": "hard-012",
+   "pr_url": "https://github.com/growthbook/growthbook/pull/7524",
+   "repo": "growthbook/growthbook",
+   "org": "growthbook",
+   "label": "H",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "human approval 204s after the PR author's ready for review",
+   "evidence": {
+    "author_event": "ready_for_review",
+    "seconds_author_event_to_approval": 204,
+    "approval_inside_personal_token_run": false,
+    "personal_token_approval_workflows_in_repo": 0,
+    "approval_runs_checked": 0,
+    "approver_is_token_account": false,
+    "approver_activity": {
+     "github_user": true,
+     "prs_last_year": 209,
+     "commits_last_year": 203,
+     "prs_in_repo_90d": 36
+    }
+   }
+  },
+  {
+   "case_id": "hard-013",
+   "pr_url": "https://github.com/growthbook/growthbook/pull/7697",
+   "repo": "growthbook/growthbook",
+   "org": "growthbook",
+   "label": "H",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "human approval 204s after the PR author's ready for review",
+   "evidence": {
+    "author_event": "ready_for_review",
+    "seconds_author_event_to_approval": 204,
+    "approval_inside_personal_token_run": false,
+    "personal_token_approval_workflows_in_repo": 0,
+    "approval_runs_checked": 0,
+    "approver_is_token_account": false,
+    "approver_activity": {
+     "github_user": true,
+     "prs_last_year": 39,
+     "commits_last_year": 29,
+     "prs_in_repo_90d": 13
+    }
+   }
+  },
+  {
+   "case_id": "hard-014",
+   "pr_url": "https://github.com/hashicorp/consul-dataplane/pull/1268",
+   "repo": "hashicorp/consul-dataplane",
+   "org": "hashicorp",
+   "label": "H",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "human approval 92s after the PR author's review requested",
+   "evidence": {
+    "author_event": "review_requested",
+    "seconds_author_event_to_approval": 92,
+    "approval_inside_personal_token_run": false,
+    "personal_token_approval_workflows_in_repo": 1,
+    "approval_runs_checked": 230,
+    "approver_is_token_account": false,
+    "approver_activity": {
+     "github_user": true,
+     "prs_last_year": 83,
+     "commits_last_year": 131,
+     "prs_in_repo_90d": 2
+    }
+   }
+  },
+  {
+   "case_id": "hard-015",
+   "pr_url": "https://github.com/hashicorp/consul-dataplane/pull/1269",
+   "repo": "hashicorp/consul-dataplane",
+   "org": "hashicorp",
+   "label": "H",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "human approval 66s after the PR author's review requested",
+   "evidence": {
+    "author_event": "review_requested",
+    "seconds_author_event_to_approval": 66,
+    "approval_inside_personal_token_run": false,
+    "personal_token_approval_workflows_in_repo": 1,
+    "approval_runs_checked": 230,
+    "approver_is_token_account": false,
+    "approver_activity": {
+     "github_user": true,
+     "prs_last_year": 83,
+     "commits_last_year": 131,
+     "prs_in_repo_90d": 2
+    }
+   }
+  },
+  {
+   "case_id": "hard-016",
+   "pr_url": "https://github.com/meshery/meshery/pull/23569",
+   "repo": "meshery/meshery",
+   "org": "meshery",
+   "label": "H",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "human approval 46s after the PR author's review requested",
+   "evidence": {
+    "author_event": "review_requested",
+    "seconds_author_event_to_approval": 46,
+    "approval_inside_personal_token_run": false,
+    "personal_token_approval_workflows_in_repo": 1,
+    "approval_runs_checked": 379,
+    "approver_is_token_account": false,
+    "approver_activity": {
+     "github_user": true,
+     "prs_last_year": 59,
+     "commits_last_year": 1653,
+     "prs_in_repo_90d": 0
+    }
+   }
+  },
+  {
+   "case_id": "hard-017",
+   "pr_url": "https://github.com/meshery/meshery/pull/23994",
+   "repo": "meshery/meshery",
+   "org": "meshery",
+   "label": "H",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "human approval 30s after the PR author's review requested",
+   "evidence": {
+    "author_event": "review_requested",
+    "seconds_author_event_to_approval": 30,
+    "approval_inside_personal_token_run": false,
+    "personal_token_approval_workflows_in_repo": 1,
+    "approval_runs_checked": 379,
+    "approver_is_token_account": false,
+    "approver_activity": {
+     "github_user": true,
+     "prs_last_year": 59,
+     "commits_last_year": 1653,
+     "prs_in_repo_90d": 0
+    }
+   }
+  },
+  {
+   "case_id": "hard-018",
+   "pr_url": "https://github.com/openedx/paragon/pull/4575",
+   "repo": "openedx/paragon",
+   "org": "openedx",
+   "label": "H",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "human approval 333s after the PR author's review requested",
+   "evidence": {
+    "author_event": "review_requested",
+    "seconds_author_event_to_approval": 333,
+    "approval_inside_personal_token_run": false,
+    "personal_token_approval_workflows_in_repo": 1,
+    "approval_runs_checked": 19,
+    "approver_is_token_account": false,
+    "approver_activity": {
+     "github_user": true,
+     "prs_last_year": 86,
+     "commits_last_year": 90,
+     "prs_in_repo_90d": 2
+    }
+   }
+  },
+  {
+   "case_id": "hard-019",
+   "pr_url": "https://github.com/wireapp/wire-ios/pull/5240",
+   "repo": "wireapp/wire-ios",
+   "org": "wireapp",
+   "label": "H",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "human approval 107s after the PR author's review requested",
+   "evidence": {
+    "author_event": "review_requested",
+    "seconds_author_event_to_approval": 107,
+    "approval_inside_personal_token_run": false,
+    "personal_token_approval_workflows_in_repo": 1,
+    "approval_runs_checked": 2224,
+    "approver_is_token_account": false,
+    "approver_activity": {
+     "github_user": true,
+     "prs_last_year": 98,
+     "commits_last_year": 92,
+     "prs_in_repo_90d": 68
+    }
+   }
+  },
+  {
+   "case_id": "hard-020",
+   "pr_url": "https://github.com/wireapp/wire-ios/pull/5510",
+   "repo": "wireapp/wire-ios",
+   "org": "wireapp",
+   "label": "H",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "human approval 34s after the PR author's review requested",
+   "evidence": {
+    "author_event": "review_requested",
+    "seconds_author_event_to_approval": 34,
+    "approval_inside_personal_token_run": false,
+    "personal_token_approval_workflows_in_repo": 1,
+    "approval_runs_checked": 2224,
+    "approver_is_token_account": false,
+    "approver_activity": {
+     "github_user": true,
+     "prs_last_year": 98,
+     "commits_last_year": 92,
+     "prs_in_repo_90d": 68
+    }
+   }
+  }
+ ]
+}

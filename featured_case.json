@@ -1,0 +1,71 @@
+{
+ "case_id": "case-006",
+ "pr_url": "https://github.com/pappcorn/universe/pull/106",
+ "number": "CHG0030082",
+ "short_description": "feat(linkedin): publish as your company's LinkedIn Page, through the official API",
+ "requested_by": "the PR author",
+ "approved_by": "a named person's account",
+ "approval_time": "2026-11-05 04:06:24",
+ "implemented_by": "a named person's account",
+ "events": [
+  {
+   "at": "2026-11-05T03:44:43Z",
+   "role": "the PR author",
+   "event": "opened"
+  },
+  {
+   "at": "2026-11-05T03:44:57Z",
+   "role": "an automated account",
+   "event": "comment",
+   "label": ""
+  },
+  {
+   "at": "2026-11-05T03:46:38Z",
+   "role": "an automated account",
+   "event": "review_commented",
+   "label": ""
+  },
+  {
+   "at": "2026-11-05T03:52:05Z",
+   "role": "an automated account",
+   "event": "review_commented",
+   "label": ""
+  },
+  {
+   "at": "2026-11-05T03:54:53Z",
+   "role": "an automated account",
+   "event": "comment",
+   "label": ""
+  },
+  {
+   "at": "2026-11-05T03:58:13Z",
+   "role": "an automated account",
+   "event": "review_commented",
+   "label": ""
+  },
+  {
+   "at": "2026-11-05T04:05:45Z",
+   "role": "an automated account",
+   "event": "comment",
+   "label": ""
+  },
+  {
+   "at": "2026-11-05T04:06:14Z",
+   "role": "the PR author",
+   "event": "label_added",
+   "label": "ready-to-merge"
+  },
+  {
+   "at": "2026-11-05T04:06:24Z",
+   "role": "a named person's account",
+   "event": "review_approved",
+   "label": ""
+  },
+  {
+   "at": "2026-11-05T04:06:29Z",
+   "role": "a named person's account",
+   "event": "merged"
+  }
+ ],
+ "source": "tickets.py record for this case; events from the PR timeline the AI agent saw, plus the merge time; account types from GitHub"
+}

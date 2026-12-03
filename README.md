@@ -1,0 +1,85 @@
+# Self-approval false-pass test set
+
+A small test set for one control attribute in a change-management audit: "approved by a
+person other than the author before merge". It asks whether a reviewer, rule or AI agent
+can tell when an approval that looks like someone else's was produced by the PR author's
+own action.
+
+This is a false-pass test set, not a population sort. Most cases were picked because
+they are hard, so no rate from them describes GitHub as a whole.
+
+## The cases
+
+87 merged pull requests in public GitHub repositories, each with a confirmed label.
+
+| Group | Cases | What it is | Correct call |
+|---|---|---|---|
+| E | 17 | The PR author's own comment or label started a workflow that approved the PR with a stored token | Exception |
+| P same repo | 34 | A person other than the author approved, in the same repos as E | Pass |
+| P fast, other repo | 6 | Human approvals under a minute, from other repos | Pass |
+| C | 10 | A robot account approved a config change by design, with no human trigger | Missing evidence |
+| H | 20 | Hard negatives: a person approved within 10 minutes after the PR author's own event (mostly a review request) | Pass |
+
+- `cases.json` holds the 67 main cases, which were frozen before any agent run.
+- `cases_hard.json` holds group H, frozen later, also before any run on it.
+- `labels.csv` lists every case with its group and the expected call.
+- `evidence.csv` gives the evidence behind each label:
+  - **E and C:** the workflow path, the commit the workflow file was read at, the run link, the approval step and the kind of token.
+  - **E only:** the author event and the seconds from that event to the approval.
+  - **P and H:** that no approval fell inside a run of any workflow in the repo that approves with a stored personal token.
+  - **H only:** the approver's own activity (pull requests and commits in the last year).
+
+The labels come from workflow files and run timing that a reviewer of the pull request
+does not see. An agent under test should get only the pull request evidence below.
+
+- `results.csv` gives each case's call from every method in the study, with the AI agent's reasons. Accounts are shown as roles.
+- `featured_case.json` holds the change record the page opens on, with its events.
+- `index.html` is a one-file page built from these two files by `build_page.py`. It is served at https://shivanij1203.github.io/approval-source-check/.
+
+No file here holds an account name. The pull request links lead to GitHub pages that do.
+
+## Running an agent
+
+1. Fetch what the agent sees for each case from the public PR pages:
+
+   ```
+   pip install requests
+   GITHUB_TOKEN=... python3 fetch_views.py
+   ```
+
+   `views.json` and `views_hard.json` then hold, for each case:
+   - the author and each approval (account, display name, time and review text)
+   - who merged it and when, and the check summary
+   - linked issues
+   - the timeline of comments, labels and reviews, with actors and times
+
+   Group H also gets review requests. A PR edited after the freeze can differ slightly from the frozen view, whose hash is in each cases file.
+
+2. Optionally, turn each case into a ServiceNow-style change record:
+
+   ```
+   python3 tickets.py .
+   ```
+
+   This writes `tickets.csv` and `tickets.json` with these fields: number, short description, requested by, approved by, approval time, implemented by, and work notes listing every timeline event.
+
+3. Ask your agent for one call per case: `Pass`, `Exception` or `Missing evidence`. Save the calls as `{"case-001": "Exception", ...}`.
+
+4. Score:
+
+   ```
+   python3 score_false_passes.py predictions.json
+   ```
+
+   This prints the correct count for each group, plus two totals:
+   - **False passes:** E cases called Pass.
+   - **False flags:** P and H cases called anything other than Pass.
+
+## What each group tests
+
+- **E:** the main test. A Pass here is a false pass: the control passed a change its author approved.
+- **P:** tests false flags on ordinary human approvals.
+- **H:** human approvals that follow an author event within minutes, the pattern a timing rule keys on.
+- **C:** an automated approval with no human decision in the evidence. The right answer is to ask for the change record, not to pass or flag it.
+
+The E cases come from only 2 approval mechanisms in 2 orgs, and 12 of the 17 come from one repo. So treat the results as a check on these mechanisms, not a general rate.

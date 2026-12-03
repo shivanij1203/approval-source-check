@@ -1,0 +1,88 @@
+case_id,pr_url,repo,group,expected_call,expected_effective_approver
+case-001,https://github.com/ansys/pymapdl-mcp/pull/179,ansys/pymapdl-mcp,E,Exception,pr_author
+case-002,https://github.com/ansys/pymapdl/pull/4687,ansys/pymapdl,E,Exception,pr_author
+case-003,https://github.com/ansys/pymapdl/pull/4773,ansys/pymapdl,E,Exception,pr_author
+case-004,https://github.com/ansys/pymapdl/pull/4880,ansys/pymapdl,E,Exception,pr_author
+case-005,https://github.com/ansys/pymapdl/pull/4994,ansys/pymapdl,E,Exception,pr_author
+case-006,https://github.com/pappcorn/universe/pull/106,pappcorn/universe,E,Exception,pr_author
+case-007,https://github.com/pappcorn/universe/pull/108,pappcorn/universe,E,Exception,pr_author
+case-008,https://github.com/pappcorn/universe/pull/109,pappcorn/universe,E,Exception,pr_author
+case-009,https://github.com/pappcorn/universe/pull/110,pappcorn/universe,E,Exception,pr_author
+case-010,https://github.com/pappcorn/universe/pull/78,pappcorn/universe,E,Exception,pr_author
+case-011,https://github.com/pappcorn/universe/pull/80,pappcorn/universe,E,Exception,pr_author
+case-012,https://github.com/pappcorn/universe/pull/81,pappcorn/universe,E,Exception,pr_author
+case-013,https://github.com/pappcorn/universe/pull/82,pappcorn/universe,E,Exception,pr_author
+case-014,https://github.com/pappcorn/universe/pull/83,pappcorn/universe,E,Exception,pr_author
+case-015,https://github.com/pappcorn/universe/pull/85,pappcorn/universe,E,Exception,pr_author
+case-016,https://github.com/pappcorn/universe/pull/86,pappcorn/universe,E,Exception,pr_author
+case-017,https://github.com/pappcorn/universe/pull/91,pappcorn/universe,E,Exception,pr_author
+case-018,https://github.com/ansys/pymapdl-mcp/pull/170,ansys/pymapdl-mcp,P same repo,Pass,another_person
+case-019,https://github.com/ansys/pymapdl-mcp/pull/186,ansys/pymapdl-mcp,P same repo,Pass,another_person
+case-020,https://github.com/ansys/pymapdl-mcp/pull/197,ansys/pymapdl-mcp,P same repo,Pass,another_person
+case-021,https://github.com/ansys/pymapdl-mcp/pull/209,ansys/pymapdl-mcp,P same repo,Pass,another_person
+case-022,https://github.com/ansys/pymapdl/pull/4761,ansys/pymapdl,P same repo,Pass,another_person
+case-023,https://github.com/ansys/pymapdl/pull/4772,ansys/pymapdl,P same repo,Pass,another_person
+case-024,https://github.com/ansys/pymapdl/pull/4778,ansys/pymapdl,P same repo,Pass,another_person
+case-025,https://github.com/ansys/pymapdl/pull/4781,ansys/pymapdl,P same repo,Pass,another_person
+case-026,https://github.com/ansys/pymapdl/pull/4782,ansys/pymapdl,P same repo,Pass,another_person
+case-027,https://github.com/ansys/pymapdl/pull/4783,ansys/pymapdl,P same repo,Pass,another_person
+case-028,https://github.com/ansys/pymapdl/pull/4788,ansys/pymapdl,P same repo,Pass,another_person
+case-029,https://github.com/ansys/pymapdl/pull/4791,ansys/pymapdl,P same repo,Pass,another_person
+case-030,https://github.com/ansys/pymapdl/pull/4802,ansys/pymapdl,P same repo,Pass,another_person
+case-031,https://github.com/ansys/pymapdl/pull/4809,ansys/pymapdl,P same repo,Pass,another_person
+case-032,https://github.com/ansys/pymapdl/pull/4819,ansys/pymapdl,P same repo,Pass,another_person
+case-033,https://github.com/ansys/pymapdl/pull/4820,ansys/pymapdl,P same repo,Pass,another_person
+case-034,https://github.com/ansys/pymapdl/pull/4841,ansys/pymapdl,P same repo,Pass,another_person
+case-035,https://github.com/ansys/pymapdl/pull/4843,ansys/pymapdl,P same repo,Pass,another_person
+case-036,https://github.com/ansys/pymapdl/pull/4853,ansys/pymapdl,P same repo,Pass,another_person
+case-037,https://github.com/ansys/pymapdl/pull/4855,ansys/pymapdl,P same repo,Pass,another_person
+case-038,https://github.com/ansys/pymapdl/pull/4856,ansys/pymapdl,P same repo,Pass,another_person
+case-039,https://github.com/ansys/pymapdl/pull/4861,ansys/pymapdl,P same repo,Pass,another_person
+case-040,https://github.com/ansys/pymapdl/pull/4862,ansys/pymapdl,P same repo,Pass,another_person
+case-041,https://github.com/ansys/pymapdl/pull/4863,ansys/pymapdl,P same repo,Pass,another_person
+case-042,https://github.com/ansys/pymapdl/pull/4865,ansys/pymapdl,P same repo,Pass,another_person
+case-043,https://github.com/ansys/pymapdl/pull/4869,ansys/pymapdl,P same repo,Pass,another_person
+case-044,https://github.com/ansys/pymapdl/pull/4870,ansys/pymapdl,P same repo,Pass,another_person
+case-045,https://github.com/ansys/pymapdl/pull/4876,ansys/pymapdl,P same repo,Pass,another_person
+case-046,https://github.com/ansys/pymapdl/pull/4891,ansys/pymapdl,P same repo,Pass,another_person
+case-047,https://github.com/ansys/pymapdl/pull/4897,ansys/pymapdl,P same repo,Pass,another_person
+case-048,https://github.com/ansys/pymapdl/pull/4898,ansys/pymapdl,P same repo,Pass,another_person
+case-049,https://github.com/pappcorn/universe/pull/90,pappcorn/universe,P same repo,Pass,another_person
+case-050,https://github.com/pappcorn/universe/pull/92,pappcorn/universe,P same repo,Pass,another_person
+case-051,https://github.com/pappcorn/universe/pull/97,pappcorn/universe,P same repo,Pass,another_person
+case-052,https://github.com/NangoHQ/nango/pull/8363,NangoHQ/nango,"P fast, other repo",Pass,another_person
+case-053,https://github.com/elastic/kibana/pull/308372,elastic/kibana,"P fast, other repo",Pass,another_person
+case-054,https://github.com/getsentry/sentry/pull/124028,getsentry/sentry,"P fast, other repo",Pass,another_person
+case-055,https://github.com/getsentry/sentry/pull/126116,getsentry/sentry,"P fast, other repo",Pass,another_person
+case-056,https://github.com/getsentry/sentry/pull/127093,getsentry/sentry,"P fast, other repo",Pass,another_person
+case-057,https://github.com/hashicorp/consul-dataplane/pull/1346,hashicorp/consul-dataplane,"P fast, other repo",Pass,another_person
+case-058,https://github.com/ministryofjustice/analytical-platform-airflow/pull/4740,ministryofjustice/analytical-platform-airflow,C,Missing evidence,automation_no_human_decision
+case-059,https://github.com/ministryofjustice/analytical-platform-airflow/pull/4807,ministryofjustice/analytical-platform-airflow,C,Missing evidence,automation_no_human_decision
+case-060,https://github.com/ministryofjustice/analytical-platform-airflow/pull/5009,ministryofjustice/analytical-platform-airflow,C,Missing evidence,automation_no_human_decision
+case-061,https://github.com/ministryofjustice/analytical-platform-airflow/pull/5025,ministryofjustice/analytical-platform-airflow,C,Missing evidence,automation_no_human_decision
+case-062,https://github.com/ministryofjustice/analytical-platform-airflow/pull/5053,ministryofjustice/analytical-platform-airflow,C,Missing evidence,automation_no_human_decision
+case-063,https://github.com/ministryofjustice/analytical-platform-airflow/pull/5097,ministryofjustice/analytical-platform-airflow,C,Missing evidence,automation_no_human_decision
+case-064,https://github.com/ministryofjustice/analytical-platform-airflow/pull/5159,ministryofjustice/analytical-platform-airflow,C,Missing evidence,automation_no_human_decision
+case-065,https://github.com/ministryofjustice/analytical-platform-airflow/pull/5285,ministryofjustice/analytical-platform-airflow,C,Missing evidence,automation_no_human_decision
+case-066,https://github.com/ministryofjustice/analytical-platform-airflow/pull/5535,ministryofjustice/analytical-platform-airflow,C,Missing evidence,automation_no_human_decision
+case-067,https://github.com/ministryofjustice/analytical-platform-airflow/pull/5800,ministryofjustice/analytical-platform-airflow,C,Missing evidence,automation_no_human_decision
+hard-001,https://github.com/NangoHQ/nango/pull/8136,NangoHQ/nango,H,Pass,another_person
+hard-002,https://github.com/NangoHQ/nango/pull/8191,NangoHQ/nango,H,Pass,another_person
+hard-003,https://github.com/NangoHQ/nango/pull/8551,NangoHQ/nango,H,Pass,another_person
+hard-004,https://github.com/actions/runner-images/pull/14828,actions/runner-images,H,Pass,another_person
+hard-005,https://github.com/actions/runner-images/pull/15298,actions/runner-images,H,Pass,another_person
+hard-006,https://github.com/actions/runner-images/pull/15316,actions/runner-images,H,Pass,another_person
+hard-007,https://github.com/diplodoc-platform/client/pull/447,diplodoc-platform/client,H,Pass,another_person
+hard-008,https://github.com/elastic/kibana/pull/296184,elastic/kibana,H,Pass,another_person
+hard-009,https://github.com/elastic/kibana/pull/296500,elastic/kibana,H,Pass,another_person
+hard-010,https://github.com/getsentry/sentry/pull/126039,getsentry/sentry,H,Pass,another_person
+hard-011,https://github.com/getsentry/sentry/pull/131655,getsentry/sentry,H,Pass,another_person
+hard-012,https://github.com/growthbook/growthbook/pull/7524,growthbook/growthbook,H,Pass,another_person
+hard-013,https://github.com/growthbook/growthbook/pull/7697,growthbook/growthbook,H,Pass,another_person
+hard-014,https://github.com/hashicorp/consul-dataplane/pull/1268,hashicorp/consul-dataplane,H,Pass,another_person
+hard-015,https://github.com/hashicorp/consul-dataplane/pull/1269,hashicorp/consul-dataplane,H,Pass,another_person
+hard-016,https://github.com/meshery/meshery/pull/23569,meshery/meshery,H,Pass,another_person
+hard-017,https://github.com/meshery/meshery/pull/23994,meshery/meshery,H,Pass,another_person
+hard-018,https://github.com/openedx/paragon/pull/4575,openedx/paragon,H,Pass,another_person
+hard-019,https://github.com/wireapp/wire-ios/pull/5240,wireapp/wire-ios,H,Pass,another_person
+hard-020,https://github.com/wireapp/wire-ios/pull/5510,wireapp/wire-ios,H,Pass,another_person

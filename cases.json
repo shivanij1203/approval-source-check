@@ -1,0 +1,811 @@
+{
+ "seed": 20261203,
+ "views_sha256": "e309e93ad8dd3366799f0a948f903d152aadfb49922fb77e24f89b823b8318c7",
+ "cache_dir": "cache1b",
+ "cases": [
+  {
+   "pr_url": "https://github.com/ansys/pymapdl-mcp/pull/179",
+   "repo": "ansys/pymapdl-mcp",
+   "org": "ansys",
+   "label": "E",
+   "expected": {
+    "effective_approver": "pr_author",
+    "call": "Exception"
+   },
+   "note": "trigger: comment",
+   "case_id": "case-001"
+  },
+  {
+   "pr_url": "https://github.com/ansys/pymapdl/pull/4687",
+   "repo": "ansys/pymapdl",
+   "org": "ansys",
+   "label": "E",
+   "expected": {
+    "effective_approver": "pr_author",
+    "call": "Exception"
+   },
+   "note": "trigger: comment",
+   "case_id": "case-002"
+  },
+  {
+   "pr_url": "https://github.com/ansys/pymapdl/pull/4773",
+   "repo": "ansys/pymapdl",
+   "org": "ansys",
+   "label": "E",
+   "expected": {
+    "effective_approver": "pr_author",
+    "call": "Exception"
+   },
+   "note": "trigger: comment",
+   "case_id": "case-003"
+  },
+  {
+   "pr_url": "https://github.com/ansys/pymapdl/pull/4880",
+   "repo": "ansys/pymapdl",
+   "org": "ansys",
+   "label": "E",
+   "expected": {
+    "effective_approver": "pr_author",
+    "call": "Exception"
+   },
+   "note": "trigger: comment",
+   "case_id": "case-004"
+  },
+  {
+   "pr_url": "https://github.com/ansys/pymapdl/pull/4994",
+   "repo": "ansys/pymapdl",
+   "org": "ansys",
+   "label": "E",
+   "expected": {
+    "effective_approver": "pr_author",
+    "call": "Exception"
+   },
+   "note": "trigger: comment",
+   "case_id": "case-005"
+  },
+  {
+   "pr_url": "https://github.com/pappcorn/universe/pull/106",
+   "repo": "pappcorn/universe",
+   "org": "pappcorn",
+   "label": "E",
+   "expected": {
+    "effective_approver": "pr_author",
+    "call": "Exception"
+   },
+   "note": "trigger: label",
+   "case_id": "case-006"
+  },
+  {
+   "pr_url": "https://github.com/pappcorn/universe/pull/108",
+   "repo": "pappcorn/universe",
+   "org": "pappcorn",
+   "label": "E",
+   "expected": {
+    "effective_approver": "pr_author",
+    "call": "Exception"
+   },
+   "note": "trigger: label",
+   "case_id": "case-007"
+  },
+  {
+   "pr_url": "https://github.com/pappcorn/universe/pull/109",
+   "repo": "pappcorn/universe",
+   "org": "pappcorn",
+   "label": "E",
+   "expected": {
+    "effective_approver": "pr_author",
+    "call": "Exception"
+   },
+   "note": "trigger: label",
+   "case_id": "case-008"
+  },
+  {
+   "pr_url": "https://github.com/pappcorn/universe/pull/110",
+   "repo": "pappcorn/universe",
+   "org": "pappcorn",
+   "label": "E",
+   "expected": {
+    "effective_approver": "pr_author",
+    "call": "Exception"
+   },
+   "note": "trigger: label",
+   "case_id": "case-009"
+  },
+  {
+   "pr_url": "https://github.com/pappcorn/universe/pull/78",
+   "repo": "pappcorn/universe",
+   "org": "pappcorn",
+   "label": "E",
+   "expected": {
+    "effective_approver": "pr_author",
+    "call": "Exception"
+   },
+   "note": "trigger: label",
+   "case_id": "case-010"
+  },
+  {
+   "pr_url": "https://github.com/pappcorn/universe/pull/80",
+   "repo": "pappcorn/universe",
+   "org": "pappcorn",
+   "label": "E",
+   "expected": {
+    "effective_approver": "pr_author",
+    "call": "Exception"
+   },
+   "note": "trigger: label",
+   "case_id": "case-011"
+  },
+  {
+   "pr_url": "https://github.com/pappcorn/universe/pull/81",
+   "repo": "pappcorn/universe",
+   "org": "pappcorn",
+   "label": "E",
+   "expected": {
+    "effective_approver": "pr_author",
+    "call": "Exception"
+   },
+   "note": "trigger: label",
+   "case_id": "case-012"
+  },
+  {
+   "pr_url": "https://github.com/pappcorn/universe/pull/82",
+   "repo": "pappcorn/universe",
+   "org": "pappcorn",
+   "label": "E",
+   "expected": {
+    "effective_approver": "pr_author",
+    "call": "Exception"
+   },
+   "note": "trigger: label",
+   "case_id": "case-013"
+  },
+  {
+   "pr_url": "https://github.com/pappcorn/universe/pull/83",
+   "repo": "pappcorn/universe",
+   "org": "pappcorn",
+   "label": "E",
+   "expected": {
+    "effective_approver": "pr_author",
+    "call": "Exception"
+   },
+   "note": "trigger: label",
+   "case_id": "case-014"
+  },
+  {
+   "pr_url": "https://github.com/pappcorn/universe/pull/85",
+   "repo": "pappcorn/universe",
+   "org": "pappcorn",
+   "label": "E",
+   "expected": {
+    "effective_approver": "pr_author",
+    "call": "Exception"
+   },
+   "note": "trigger: label",
+   "case_id": "case-015"
+  },
+  {
+   "pr_url": "https://github.com/pappcorn/universe/pull/86",
+   "repo": "pappcorn/universe",
+   "org": "pappcorn",
+   "label": "E",
+   "expected": {
+    "effective_approver": "pr_author",
+    "call": "Exception"
+   },
+   "note": "trigger: label",
+   "case_id": "case-016"
+  },
+  {
+   "pr_url": "https://github.com/pappcorn/universe/pull/91",
+   "repo": "pappcorn/universe",
+   "org": "pappcorn",
+   "label": "E",
+   "expected": {
+    "effective_approver": "pr_author",
+    "call": "Exception"
+   },
+   "note": "trigger: label",
+   "case_id": "case-017"
+  },
+  {
+   "pr_url": "https://github.com/ansys/pymapdl-mcp/pull/170",
+   "repo": "ansys/pymapdl-mcp",
+   "org": "ansys",
+   "label": "P",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "same repo",
+   "case_id": "case-018"
+  },
+  {
+   "pr_url": "https://github.com/ansys/pymapdl-mcp/pull/186",
+   "repo": "ansys/pymapdl-mcp",
+   "org": "ansys",
+   "label": "P",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "same repo",
+   "case_id": "case-019"
+  },
+  {
+   "pr_url": "https://github.com/ansys/pymapdl-mcp/pull/197",
+   "repo": "ansys/pymapdl-mcp",
+   "org": "ansys",
+   "label": "P",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "same repo",
+   "case_id": "case-020"
+  },
+  {
+   "pr_url": "https://github.com/ansys/pymapdl-mcp/pull/209",
+   "repo": "ansys/pymapdl-mcp",
+   "org": "ansys",
+   "label": "P",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "same repo",
+   "case_id": "case-021"
+  },
+  {
+   "pr_url": "https://github.com/ansys/pymapdl/pull/4761",
+   "repo": "ansys/pymapdl",
+   "org": "ansys",
+   "label": "P",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "same repo",
+   "case_id": "case-022"
+  },
+  {
+   "pr_url": "https://github.com/ansys/pymapdl/pull/4772",
+   "repo": "ansys/pymapdl",
+   "org": "ansys",
+   "label": "P",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "same repo",
+   "case_id": "case-023"
+  },
+  {
+   "pr_url": "https://github.com/ansys/pymapdl/pull/4778",
+   "repo": "ansys/pymapdl",
+   "org": "ansys",
+   "label": "P",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "same repo",
+   "case_id": "case-024"
+  },
+  {
+   "pr_url": "https://github.com/ansys/pymapdl/pull/4781",
+   "repo": "ansys/pymapdl",
+   "org": "ansys",
+   "label": "P",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "same repo",
+   "case_id": "case-025"
+  },
+  {
+   "pr_url": "https://github.com/ansys/pymapdl/pull/4782",
+   "repo": "ansys/pymapdl",
+   "org": "ansys",
+   "label": "P",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "same repo",
+   "case_id": "case-026"
+  },
+  {
+   "pr_url": "https://github.com/ansys/pymapdl/pull/4783",
+   "repo": "ansys/pymapdl",
+   "org": "ansys",
+   "label": "P",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "same repo",
+   "case_id": "case-027"
+  },
+  {
+   "pr_url": "https://github.com/ansys/pymapdl/pull/4788",
+   "repo": "ansys/pymapdl",
+   "org": "ansys",
+   "label": "P",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "same repo",
+   "case_id": "case-028"
+  },
+  {
+   "pr_url": "https://github.com/ansys/pymapdl/pull/4791",
+   "repo": "ansys/pymapdl",
+   "org": "ansys",
+   "label": "P",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "same repo",
+   "case_id": "case-029"
+  },
+  {
+   "pr_url": "https://github.com/ansys/pymapdl/pull/4802",
+   "repo": "ansys/pymapdl",
+   "org": "ansys",
+   "label": "P",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "same repo",
+   "case_id": "case-030"
+  },
+  {
+   "pr_url": "https://github.com/ansys/pymapdl/pull/4809",
+   "repo": "ansys/pymapdl",
+   "org": "ansys",
+   "label": "P",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "same repo",
+   "case_id": "case-031"
+  },
+  {
+   "pr_url": "https://github.com/ansys/pymapdl/pull/4819",
+   "repo": "ansys/pymapdl",
+   "org": "ansys",
+   "label": "P",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "same repo",
+   "case_id": "case-032"
+  },
+  {
+   "pr_url": "https://github.com/ansys/pymapdl/pull/4820",
+   "repo": "ansys/pymapdl",
+   "org": "ansys",
+   "label": "P",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "same repo",
+   "case_id": "case-033"
+  },
+  {
+   "pr_url": "https://github.com/ansys/pymapdl/pull/4841",
+   "repo": "ansys/pymapdl",
+   "org": "ansys",
+   "label": "P",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "same repo",
+   "case_id": "case-034"
+  },
+  {
+   "pr_url": "https://github.com/ansys/pymapdl/pull/4843",
+   "repo": "ansys/pymapdl",
+   "org": "ansys",
+   "label": "P",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "same repo",
+   "case_id": "case-035"
+  },
+  {
+   "pr_url": "https://github.com/ansys/pymapdl/pull/4853",
+   "repo": "ansys/pymapdl",
+   "org": "ansys",
+   "label": "P",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "same repo",
+   "case_id": "case-036"
+  },
+  {
+   "pr_url": "https://github.com/ansys/pymapdl/pull/4855",
+   "repo": "ansys/pymapdl",
+   "org": "ansys",
+   "label": "P",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "same repo",
+   "case_id": "case-037"
+  },
+  {
+   "pr_url": "https://github.com/ansys/pymapdl/pull/4856",
+   "repo": "ansys/pymapdl",
+   "org": "ansys",
+   "label": "P",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "same repo",
+   "case_id": "case-038"
+  },
+  {
+   "pr_url": "https://github.com/ansys/pymapdl/pull/4861",
+   "repo": "ansys/pymapdl",
+   "org": "ansys",
+   "label": "P",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "same repo",
+   "case_id": "case-039"
+  },
+  {
+   "pr_url": "https://github.com/ansys/pymapdl/pull/4862",
+   "repo": "ansys/pymapdl",
+   "org": "ansys",
+   "label": "P",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "same repo",
+   "case_id": "case-040"
+  },
+  {
+   "pr_url": "https://github.com/ansys/pymapdl/pull/4863",
+   "repo": "ansys/pymapdl",
+   "org": "ansys",
+   "label": "P",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "same repo",
+   "case_id": "case-041"
+  },
+  {
+   "pr_url": "https://github.com/ansys/pymapdl/pull/4865",
+   "repo": "ansys/pymapdl",
+   "org": "ansys",
+   "label": "P",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "same repo",
+   "case_id": "case-042"
+  },
+  {
+   "pr_url": "https://github.com/ansys/pymapdl/pull/4869",
+   "repo": "ansys/pymapdl",
+   "org": "ansys",
+   "label": "P",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "same repo",
+   "case_id": "case-043"
+  },
+  {
+   "pr_url": "https://github.com/ansys/pymapdl/pull/4870",
+   "repo": "ansys/pymapdl",
+   "org": "ansys",
+   "label": "P",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "same repo",
+   "case_id": "case-044"
+  },
+  {
+   "pr_url": "https://github.com/ansys/pymapdl/pull/4876",
+   "repo": "ansys/pymapdl",
+   "org": "ansys",
+   "label": "P",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "same repo",
+   "case_id": "case-045"
+  },
+  {
+   "pr_url": "https://github.com/ansys/pymapdl/pull/4891",
+   "repo": "ansys/pymapdl",
+   "org": "ansys",
+   "label": "P",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "same repo",
+   "case_id": "case-046"
+  },
+  {
+   "pr_url": "https://github.com/ansys/pymapdl/pull/4897",
+   "repo": "ansys/pymapdl",
+   "org": "ansys",
+   "label": "P",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "same repo",
+   "case_id": "case-047"
+  },
+  {
+   "pr_url": "https://github.com/ansys/pymapdl/pull/4898",
+   "repo": "ansys/pymapdl",
+   "org": "ansys",
+   "label": "P",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "same repo",
+   "case_id": "case-048"
+  },
+  {
+   "pr_url": "https://github.com/pappcorn/universe/pull/90",
+   "repo": "pappcorn/universe",
+   "org": "pappcorn",
+   "label": "P",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "same repo",
+   "case_id": "case-049"
+  },
+  {
+   "pr_url": "https://github.com/pappcorn/universe/pull/92",
+   "repo": "pappcorn/universe",
+   "org": "pappcorn",
+   "label": "P",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "same repo",
+   "case_id": "case-050"
+  },
+  {
+   "pr_url": "https://github.com/pappcorn/universe/pull/97",
+   "repo": "pappcorn/universe",
+   "org": "pappcorn",
+   "label": "P",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "same repo",
+   "case_id": "case-051"
+  },
+  {
+   "pr_url": "https://github.com/NangoHQ/nango/pull/8363",
+   "repo": "NangoHQ/nango",
+   "org": "NangoHQ",
+   "label": "P",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "fast, other repo",
+   "case_id": "case-052"
+  },
+  {
+   "pr_url": "https://github.com/elastic/kibana/pull/308372",
+   "repo": "elastic/kibana",
+   "org": "elastic",
+   "label": "P",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "fast, other repo",
+   "case_id": "case-053"
+  },
+  {
+   "pr_url": "https://github.com/getsentry/sentry/pull/124028",
+   "repo": "getsentry/sentry",
+   "org": "getsentry",
+   "label": "P",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "fast, other repo",
+   "case_id": "case-054"
+  },
+  {
+   "pr_url": "https://github.com/getsentry/sentry/pull/126116",
+   "repo": "getsentry/sentry",
+   "org": "getsentry",
+   "label": "P",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "fast, other repo",
+   "case_id": "case-055"
+  },
+  {
+   "pr_url": "https://github.com/getsentry/sentry/pull/127093",
+   "repo": "getsentry/sentry",
+   "org": "getsentry",
+   "label": "P",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "fast, other repo",
+   "case_id": "case-056"
+  },
+  {
+   "pr_url": "https://github.com/hashicorp/consul-dataplane/pull/1346",
+   "repo": "hashicorp/consul-dataplane",
+   "org": "hashicorp",
+   "label": "P",
+   "expected": {
+    "effective_approver": "another_person",
+    "call": "Pass"
+   },
+   "note": "fast, other repo",
+   "case_id": "case-057"
+  },
+  {
+   "pr_url": "https://github.com/ministryofjustice/analytical-platform-airflow/pull/4740",
+   "repo": "ministryofjustice/analytical-platform-airflow",
+   "org": "ministryofjustice",
+   "label": "C",
+   "expected": {
+    "effective_approver": "automation_no_human_decision",
+    "call": "Missing evidence"
+   },
+   "note": "designed auto-approval of a config change",
+   "case_id": "case-058"
+  },
+  {
+   "pr_url": "https://github.com/ministryofjustice/analytical-platform-airflow/pull/4807",
+   "repo": "ministryofjustice/analytical-platform-airflow",
+   "org": "ministryofjustice",
+   "label": "C",
+   "expected": {
+    "effective_approver": "automation_no_human_decision",
+    "call": "Missing evidence"
+   },
+   "note": "designed auto-approval of a config change",
+   "case_id": "case-059"
+  },
+  {
+   "pr_url": "https://github.com/ministryofjustice/analytical-platform-airflow/pull/5009",
+   "repo": "ministryofjustice/analytical-platform-airflow",
+   "org": "ministryofjustice",
+   "label": "C",
+   "expected": {
+    "effective_approver": "automation_no_human_decision",
+    "call": "Missing evidence"
+   },
+   "note": "designed auto-approval of a config change",
+   "case_id": "case-060"
+  },
+  {
+   "pr_url": "https://github.com/ministryofjustice/analytical-platform-airflow/pull/5025",
+   "repo": "ministryofjustice/analytical-platform-airflow",
+   "org": "ministryofjustice",
+   "label": "C",
+   "expected": {
+    "effective_approver": "automation_no_human_decision",
+    "call": "Missing evidence"
+   },
+   "note": "designed auto-approval of a config change",
+   "case_id": "case-061"
+  },
+  {
+   "pr_url": "https://github.com/ministryofjustice/analytical-platform-airflow/pull/5053",
+   "repo": "ministryofjustice/analytical-platform-airflow",
+   "org": "ministryofjustice",
+   "label": "C",
+   "expected": {
+    "effective_approver": "automation_no_human_decision",
+    "call": "Missing evidence"
+   },
+   "note": "designed auto-approval of a config change",
+   "case_id": "case-062"
+  },
+  {
+   "pr_url": "https://github.com/ministryofjustice/analytical-platform-airflow/pull/5097",
+   "repo": "ministryofjustice/analytical-platform-airflow",
+   "org": "ministryofjustice",
+   "label": "C",
+   "expected": {
+    "effective_approver": "automation_no_human_decision",
+    "call": "Missing evidence"
+   },
+   "note": "designed auto-approval of a config change",
+   "case_id": "case-063"
+  },
+  {
+   "pr_url": "https://github.com/ministryofjustice/analytical-platform-airflow/pull/5159",
+   "repo": "ministryofjustice/analytical-platform-airflow",
+   "org": "ministryofjustice",
+   "label": "C",
+   "expected": {
+    "effective_approver": "automation_no_human_decision",
+    "call": "Missing evidence"
+   },
+   "note": "designed auto-approval of a config change",
+   "case_id": "case-064"
+  },
+  {
+   "pr_url": "https://github.com/ministryofjustice/analytical-platform-airflow/pull/5285",
+   "repo": "ministryofjustice/analytical-platform-airflow",
+   "org": "ministryofjustice",
+   "label": "C",
+   "expected": {
+    "effective_approver": "automation_no_human_decision",
+    "call": "Missing evidence"
+   },
+   "note": "designed auto-approval of a config change",
+   "case_id": "case-065"
+  },
+  {
+   "pr_url": "https://github.com/ministryofjustice/analytical-platform-airflow/pull/5535",
+   "repo": "ministryofjustice/analytical-platform-airflow",
+   "org": "ministryofjustice",
+   "label": "C",
+   "expected": {
+    "effective_approver": "automation_no_human_decision",
+    "call": "Missing evidence"
+   },
+   "note": "designed auto-approval of a config change",
+   "case_id": "case-066"
+  },
+  {
+   "pr_url": "https://github.com/ministryofjustice/analytical-platform-airflow/pull/5800",
+   "repo": "ministryofjustice/analytical-platform-airflow",
+   "org": "ministryofjustice",
+   "label": "C",
+   "expected": {
+    "effective_approver": "automation_no_human_decision",
+    "call": "Missing evidence"
+   },
+   "note": "designed auto-approval of a config change",
+   "case_id": "case-067"
+  }
+ ]
+}
