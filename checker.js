@@ -75,7 +75,7 @@
 
   var VERDICT = {
     author: function (v) { return "The author&rsquo;s " + { label: "label", comment: "comment", review: "review" }[v.before.kind] + " set off this approval."; },
-    person: function () { return "A different person approved. No workflow made this approval."; },
+    person: function () { return "Another account approved. None of this project&rsquo;s workflows made the approval."; },
     workflow: function () { return "A workflow made this approval. Someone other than the author started it."; },
     bot: function () { return "A bot approved. No person&rsquo;s decision is in the evidence."; }
   };
