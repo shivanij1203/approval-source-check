@@ -1,59 +1,85 @@
-"""Put the test set's real data into index.html, so the page is one file that works on its own.
+"""Write the page's two tables into index.html as static HTML, computed from the data files.
 
 Usage:
     python3 build_page.py
 
-Reads results.csv (every case: label and each method's call), featured_case.json
-(PR #106's events, for the screenshot caption) and author_triggered.csv (the table of
-17 author-triggered changes). Rewrites the JSON block between the DATA markers in index.html. Every number
-and event on the page is computed in the browser from this block.
+Reads author_triggered.csv (the 17 author-triggered changes) and results.csv (every
+method's call on every case). Rewrites the HTML between the TABLE markers in index.html
+and fails if a number written in the page's text no longer matches the data.
 """
 
 import csv
-import json
+import html
 import re
 
-START, END = "<!-- DATA START -->", "<!-- DATA END -->"
-REPO_URL = "https://github.com/shivanij1203/approval-source-check"
-# The approving workflow of PR #106 at its merge commit (evidence.csv, case-006, masks the file name).
-WORKFLOW_URL = "https://github.com/pappcorn/universe/blob/639e7306e50e6a3d9422ed6d434f4bdf61d6b998/.github/workflows/cris-approve.yml"
-METHODS = {"standard": "standard_test", "name": "name_rule", "text": "text_rule",
-           "t60": "timing_60s", "t30": "timing_30min", "agent": "agent_call_run1"}
+CHANGES = ("<!-- CHANGES START -->", "<!-- CHANGES END -->")
+METHODS = ("<!-- METHODS START -->", "<!-- METHODS END -->")
+# Rows of the method table: label on the page, and how a method's call is read from results.csv.
+METHOD_ROWS = (
+    ('Standard &ldquo;someone else approved&rdquo; check', lambda r: [r["standard_test"]]),
+    ("Rule on the approval&rsquo;s wording", lambda r: [r["text_rule"]]),
+    ("Rule on timing (within 60 seconds)", lambda r: [r["timing_60s"]]),
+    ("AI agent", lambda r: [r[f"agent_call_run{n}"] for n in (1, 2, 3)]),  # all 3 runs must agree
+)
+# Numbers the page's prose states; the build fails if the data says otherwise.
+PROSE = {"author_triggered": 17, "real_reviews": 60, "test_set": 87,
+         "agent_caught": 17, "agent_flagged": 0}
 
 
-def case(row: dict) -> dict:
-    return {
-        "id": row["case_id"], "url": row["pr_url"], "repo": row["repo"],
-        "group": row["group"][0], "subgroup": row["group"], "expected": row["expected_call"],
-        "calls": {key: row[col] for key, col in METHODS.items()},
-        "agentRuns": [row[f"agent_call_run{n}"] for n in (1, 2, 3)],
-        "ticketRuns": [row[f"agent_ticket_call_run{n}"] for n in (1, 2, 3)],
-        "reason": row["agent_reason_run1"],
-        "noText": [row[f"agent_no_review_text_call_run{n}"] for n in (1, 2, 3)],
-        "note": row["note"],
-        "gap": int(row["seconds_author_event_to_approval"]) if row["seconds_author_event_to_approval"] else None,
-    }
+def read_csv(path: str) -> list[dict]:
+    with open(path, newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def change_rows(rows: list[dict]) -> str:
+    out = []
+    for r in rows:
+        org, name = r["repo"].split("/")
+        number = r["pr_url"].rsplit("/", 1)[1]
+        action = "Added label" if "label" in r["author_action"] else "Commented LGTM"
+        out.append(
+            f'<tr><td class="repo"><span class="repo-org">{html.escape(org)}/</span>{html.escape(name)}</td>'
+            f'<td><a href="{html.escape(r["pr_url"])}">#{number}</a></td>'
+            f'<td class="date">{r["approved_at"][:10]}</td><td>{action}</td>'
+            f'<td class="num">{int(r["seconds_author_event_to_approval"])}</td></tr>')
+    return "\n".join(out)
+
+
+def method_rows(results: list[dict]) -> tuple[str, dict]:
+    triggered = [r for r in results if r["group"].startswith("E")]
+    reviews = [r for r in results if r["group"][0] in "PH"]
+    out, counts = [], {}
+    for label, calls in METHOD_ROWS:
+        caught = sum(all(c == "Exception" for c in calls(r)) for r in triggered)
+        flagged = sum(any(c != "Pass" for c in calls(r)) for r in reviews)
+        counts[label] = (caught, flagged)
+        out.append(f'<tr><th scope="row">{label}</th><td class="num">{caught}</td><td class="num">{flagged}</td></tr>')
+    return "\n".join(out), counts
+
+
+def put(page: str, markers: tuple[str, str], body: str) -> str:
+    start, end = markers
+    page, n = re.subn(re.escape(start) + r".*?" + re.escape(end), lambda _: f"{start}\n{body}\n{end}", page, flags=re.S)
+    if n != 1:
+        raise SystemExit(f"index.html needs exactly one {start} block")
+    return page
 
 
 def main() -> None:
-    with open("results.csv") as f:
-        cases = [case(r) for r in csv.DictReader(f)]
-    with open("featured_case.json") as f:
-        featured = json.load(f)
-    with open("author_triggered.csv") as f:
-        author_triggered = list(csv.DictReader(f))
-    data = json.dumps({"repo": REPO_URL, "workflow": WORKFLOW_URL, "featured": featured, "cases": cases,
-                       "authorTriggered": author_triggered}, ensure_ascii=False)
-    data = data.replace("</", "<\\/")
+    changes = sorted(read_csv("author_triggered.csv"), key=lambda r: r["approved_at"])
+    results = read_csv("results.csv")
+    table, counts = method_rows(results)
+    found = {"author_triggered": len(changes), "real_reviews": sum(r["group"][0] in "PH" for r in results),
+             "test_set": len(results), "agent_caught": counts["AI agent"][0], "agent_flagged": counts["AI agent"][1]}
+    wrong = {k: (PROSE[k], v) for k, v in found.items() if PROSE[k] != v}
+    if wrong:
+        raise SystemExit(f"the page's text no longer matches the data (stated, found): {wrong}")
     with open("index.html") as f:
         page = f.read()
-    block = f'{START}\n<script id="data" type="application/json">{data}</script>\n{END}'
-    page, count = re.subn(re.escape(START) + r".*?" + re.escape(END), lambda _: block, page, flags=re.S)
-    if count != 1:
-        raise SystemExit("index.html needs exactly one DATA block")
+    page = put(put(page, CHANGES, change_rows(changes)), METHODS, table)
     with open("index.html", "w") as f:
         f.write(page)
-    print(f"index.html: {len(cases)} cases embedded")
+    print(f"index.html: {len(changes)} changes, method table {counts}")
 
 
 if __name__ == "__main__":

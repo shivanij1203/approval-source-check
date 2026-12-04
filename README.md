@@ -38,7 +38,7 @@ does not see. An agent under test should get only the pull request evidence belo
 - `img/` holds logged-out screenshots of PR #106 and its approving workflow at the merge commit. Account names and avatars are blurred, and the secret name is shown as `[person]_TOKEN`.
 - `prompt.md` is the AI agent's prompt, verbatim.
 - `FREEZE.md` lists when `cases.json` and `cases_hard.json` were frozen, with their hashes.
-- `index.html` is the page, built from `results.csv`, `featured_case.json` and `author_triggered.csv` by `build_page.py`. It is served at https://shivanij1203.github.io/approval-source-check/.
+- `index.html` is the page. `build_page.py` writes its two tables as static HTML from `author_triggered.csv` and `results.csv`, and fails if a number in the page's text no longer matches them. It is served at https://shivanij1203.github.io/approval-source-check/.
 
 No file here holds an account name. The pull request links lead to GitHub pages that do.
 
@@ -86,4 +86,15 @@ No file here holds an account name. The pull request links lead to GitHub pages 
 - **H:** human approvals that follow an author event within minutes, the pattern a timing rule keys on.
 - **C:** an automated approval with no human decision in the evidence. The right answer is to ask for the change record, not to pass or flag it.
 
-The E cases come from only 2 approval mechanisms in 2 orgs, and 12 of the 17 come from one repo. So treat the results as a check on these mechanisms, not a general rate.
+## Limits
+
+- Public open-source repos, not SOX-scoped systems.
+- The self-approved changes come from 2 orgs and only 2 approval mechanisms.
+- 12 of the 17 self-approved changes come from one repo.
+- Repos were picked because they auto-approve: the 17 E cases come from a search of 25 repos whose workflows can approve on a person's label or comment (5,997 changes merged over 90 days). A separate scan of 16,998 in-scope changes in 24 repos found 4 of them. No count here is a rate for GitHub as a whole.
+- Labels come from workflow files and run timing the agent never saw.
+- H is hard for rules, not proven hard for agents.
+- Cases were frozen before AI agent runs in a private working repo; that history isn't public.
+- The ticket-form versions in the test set were built from PR history, not taken from a real change system.
+
+Treat the results as a check on these mechanisms, not a general rate.
