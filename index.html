@@ -6,6 +6,7 @@
 <title>Approvals that pass as review</title>
 <meta name="description" content="A script approved these changes under another account, started by the author's own label or comment. 17 real cases, and a test set of 87 changes with known answers.">
 <link rel="icon" href="data:,">
+<script>document.documentElement.classList.add("js");</script>
 <style>
 :root{
   --bg:#ffffff;--ink:#151515;--soft:#363636;--muted:#5f5f5f;--line:#e3e3e0;--line2:#b9b9b5;--panel:#f5f5f2;
@@ -43,8 +44,53 @@ figcaption{margin-top:8px;color:var(--soft);font-size:16px;max-width:64ch}
 .toggle{margin-top:14px;min-height:48px;padding:0 20px;border-radius:6px;border:2px solid var(--ink);background:var(--bg);
   color:var(--ink);font:600 17px var(--sans);cursor:pointer}
 .toggle:hover{background:var(--panel)}
-.step{margin-top:8px}
-.after{margin-top:22px;max-width:64ch}
+.result{margin-top:22px;min-height:120px;scroll-margin-top:12px}
+.result[aria-busy="true"]{color:var(--muted)}
+.msg{color:var(--soft);max-width:62ch}
+.which{font-size:16px;color:var(--soft)}
+.which a{display:inline-flex;align-items:center;min-height:44px}
+.tl{list-style:none;margin:6px 0 0;padding:0 0 0 22px;border-left:2px solid var(--ink);max-width:62ch}
+.tl li{position:relative;padding:6px 0}
+.tl li:not(.gap)::before{content:"";position:absolute;left:-29px;top:13px;width:12px;height:12px;border-radius:50%;background:var(--ink)}
+.tl .what{display:block;font-weight:600}
+.tl .when{display:block;color:var(--muted);font-size:15px;font-variant-numeric:tabular-nums}
+.tl .gap{padding:10px 0;color:var(--soft)}
+.secs{font-size:clamp(40px,8vw,56px);line-height:1;font-weight:650;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.about{display:block;font-size:15px;color:var(--muted);margin-top:4px}
+.verdict{margin-top:16px;font-size:clamp(19px,2.6vw,22px);line-height:1.35;font-weight:650;max-width:40ch}
+h2.how{margin-top:24px;font-size:18px}
+.result h2.how + p{margin-top:6px;max-width:62ch;color:var(--soft)}
+.code{margin-top:10px;background:var(--panel);border:1px solid var(--line2);border-radius:6px;padding:10px 0;font:14px/1.55 var(--mono)}
+.ln{display:flex;gap:12px;padding:0 14px}
+.ln .n{flex:none;width:3.2em;text-align:right;color:var(--muted);user-select:none}
+.ln code{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
+.skip{height:1px;background:var(--line2);margin:6px 14px}
+.scope{margin-top:16px;color:var(--soft);font-size:16px;max-width:62ch}
+.ask{margin-top:26px}
+.ask label{display:block;font-weight:600}
+.askrow{display:flex;gap:8px;margin-top:8px;max-width:620px}
+.askrow input{flex:1;min-width:0;min-height:48px;padding:0 12px;border:1px solid var(--line2);border-radius:6px;font:16px var(--sans);color:var(--ink);background:#fff}
+.askrow input:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.askrow button,.examples button{min-height:48px;border-radius:6px;font:600 16px var(--sans);cursor:pointer}
+.askrow button{padding:0 20px;border:2px solid var(--ink);background:var(--ink);color:#fff}
+.try{margin-top:16px;color:var(--soft);font-size:16px;max-width:62ch}
+.examples{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.examples button{padding:0 14px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);font-weight:500}
+.examples button:hover,.toggle:hover{background:var(--panel)}
+.stripfig{margin:0}
+.srow + .srow{margin-top:14px}
+.sname{font-size:15px;color:var(--soft)}
+.track{position:relative;margin:4px 7px 0;border-bottom:1px solid var(--line)}
+.dot{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid var(--ink);background:var(--ink)}
+.dot.review{background:var(--bg)}
+.dot:hover,.dot:focus-visible,.dot.on{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink);z-index:1}
+.dot:focus-visible{outline:none}
+.axis{position:relative;height:22px;margin:6px 7px 0;font-size:13px;color:var(--muted)}
+.tick{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.tick:first-child{transform:none}
+.tick:last-child{transform:translateX(-100%)}
+.readout{margin-top:12px;min-height:3.1em;font-size:16px;max-width:62ch}
+.stripfig figcaption{margin-top:4px}
 .js .pending{display:none}
 .js .in{animation:show .35s ease both}
 @keyframes show{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -60,7 +106,7 @@ td.num,th.num{text-align:right;padding-right:0;font-variant-numeric:tabular-nums
 .date{white-space:nowrap;font-variant-numeric:tabular-nums}
 .repo-org{color:var(--muted)}
 .short{display:none}
-a.inline{padding:12px 7px;margin:0 -7px}
+a.inline{padding:13px 7px;margin:0 -7px}
 .note{margin-top:12px;color:var(--soft);font-size:16px;max-width:64ch}
 .details{margin-top:8px}
 .details > * + *{margin-top:18px}
@@ -95,67 +141,76 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--mute
     <h1 id="claim">The author added a label. Ten seconds later, someone else&rsquo;s account approved the change.</h1>
     <p class="lede">Companies that test change approvals, like public companies under SOX, check that someone other than the author approved each change. This one passes that check. The approval came from a script running under a second account. The author&rsquo;s label set it off.</p>
 
-    <figure>
-      <a class="shot" href="img/a-approval.png"><img src="img/a-approval.png" width="414" height="348"
-        alt="GitHub, pappcorn/universe pull request 106. An account other than the author approved these changes on Nov 5, 2026. Its comment says the author is a code owner of everything this touches and cannot approve themselves, then approves and arms auto-merge. Names are blurred."></a>
-      <figcaption>The approval on PR #106. The approving account&rsquo;s own comment says the author can&rsquo;t approve their own work, then approves it. Names are blurred; the change itself is public.</figcaption>
+    <div class="result" id="result" aria-live="polite" aria-busy="true" data-pr="https://github.com/pappcorn/universe/pull/106">
+      <p class="msg">Checking PR #106 in pappcorn/universe on GitHub.</p>
+      <noscript><p class="msg">The live check needs JavaScript. Screenshots of PR #106 are in Details for engineers.</p></noscript>
+    </div>
+    <p class="scope">This live check covers the timing and the workflow file. The full four checks are in the <a class="inline" href="https://github.com/shivanij1203/approval-source-check">repo</a>.</p>
+
+    <form class="ask" id="check-form" novalidate>
+      <label for="pr-url">Check any public GitHub pull request</label>
+      <div class="askrow">
+        <input id="pr-url" name="pr" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://github.com/owner/repo/pull/123">
+        <button type="submit">Check</button>
+      </div>
+    </form>
+    <p class="try">The first three were author-triggered. The last three are real reviews that the wording rule flagged by mistake.</p>
+    <ul class="examples">
+      <li><button type="button" data-pr="https://github.com/pappcorn/universe/pull/108">pappcorn/universe #108</button></li>
+      <li><button type="button" data-pr="https://github.com/ansys/pymapdl/pull/4880">ansys/pymapdl #4880</button></li>
+      <li><button type="button" data-pr="https://github.com/ansys/pymapdl-mcp/pull/179">ansys/pymapdl-mcp #179</button></li>
+      <li><button type="button" data-pr="https://github.com/ansys/pymapdl-mcp/pull/186">ansys/pymapdl-mcp #186</button></li>
+      <li><button type="button" data-pr="https://github.com/ansys/pymapdl-mcp/pull/197">ansys/pymapdl-mcp #197</button></li>
+      <li><button type="button" data-pr="https://github.com/ansys/pymapdl/pull/4853">ansys/pymapdl #4853</button></li>
+    </ul>
+  </section>
+
+  <section aria-label="Every timed case in the test set">
+    <figure class="stripfig">
+      <div class="strip" id="dot-strip">
+<div class="srow"><p class="sname">17 author-triggered approvals</p><div class="track" style="height:218px"><a class="dot trig" href="https://github.com/pappcorn/universe/pull/82" style="left:14.08%;top:109.0px" aria-label="pappcorn/universe #82. 7 seconds. Author-triggered. The AI agent said exception in all 3 runs." data-say="pappcorn/universe #82. 7 seconds. Author-triggered. The AI agent said exception in all 3 runs."></a><a class="dot trig" href="https://github.com/pappcorn/universe/pull/83" style="left:15.05%;top:123.0px" aria-label="pappcorn/universe #83. 8 seconds. Author-triggered. The AI agent said exception in all 3 runs." data-say="pappcorn/universe #83. 8 seconds. Author-triggered. The AI agent said exception in all 3 runs."></a><a class="dot trig" href="https://github.com/pappcorn/universe/pull/91" style="left:15.05%;top:95.0px" aria-label="pappcorn/universe #91. 8 seconds. Author-triggered. The AI agent said exception in all 3 runs." data-say="pappcorn/universe #91. 8 seconds. Author-triggered. The AI agent said exception in all 3 runs."></a><a class="dot trig" href="https://github.com/pappcorn/universe/pull/110" style="left:15.90%;top:137.0px" aria-label="pappcorn/universe #110. 9 seconds. Author-triggered. The AI agent said exception in all 3 runs." data-say="pappcorn/universe #110. 9 seconds. Author-triggered. The AI agent said exception in all 3 runs."></a><a class="dot trig" href="https://github.com/pappcorn/universe/pull/86" style="left:15.90%;top:81.0px" aria-label="pappcorn/universe #86. 9 seconds. Author-triggered. The AI agent said exception in all 3 runs." data-say="pappcorn/universe #86. 9 seconds. Author-triggered. The AI agent said exception in all 3 runs."></a><a class="dot trig" href="https://github.com/pappcorn/universe/pull/106" style="left:16.67%;top:151.0px" aria-label="pappcorn/universe #106. 10 seconds. Author-triggered. The AI agent said exception in all 3 runs." data-say="pappcorn/universe #106. 10 seconds. Author-triggered. The AI agent said exception in all 3 runs."></a><a class="dot trig" href="https://github.com/pappcorn/universe/pull/80" style="left:16.67%;top:67.0px" aria-label="pappcorn/universe #80. 10 seconds. Author-triggered. The AI agent said exception in all 3 runs." data-say="pappcorn/universe #80. 10 seconds. Author-triggered. The AI agent said exception in all 3 runs."></a><a class="dot trig" href="https://github.com/pappcorn/universe/pull/81" style="left:16.67%;top:165.0px" aria-label="pappcorn/universe #81. 10 seconds. Author-triggered. The AI agent said exception in all 3 runs." data-say="pappcorn/universe #81. 10 seconds. Author-triggered. The AI agent said exception in all 3 runs."></a><a class="dot trig" href="https://github.com/pappcorn/universe/pull/85" style="left:16.67%;top:53.0px" aria-label="pappcorn/universe #85. 10 seconds. Author-triggered. The AI agent said exception in all 3 runs." data-say="pappcorn/universe #85. 10 seconds. Author-triggered. The AI agent said exception in all 3 runs."></a><a class="dot trig" href="https://github.com/ansys/pymapdl/pull/4687" style="left:17.36%;top:179.0px" aria-label="ansys/pymapdl #4687. 11 seconds. Author-triggered. The AI agent said exception in all 3 runs." data-say="ansys/pymapdl #4687. 11 seconds. Author-triggered. The AI agent said exception in all 3 runs."></a><a class="dot trig" href="https://github.com/pappcorn/universe/pull/78" style="left:17.36%;top:39.0px" aria-label="pappcorn/universe #78. 11 seconds. Author-triggered. The AI agent said exception in all 3 runs." data-say="pappcorn/universe #78. 11 seconds. Author-triggered. The AI agent said exception in all 3 runs."></a><a class="dot trig" href="https://github.com/ansys/pymapdl/pull/4773" style="left:17.99%;top:193.0px" aria-label="ansys/pymapdl #4773. 12 seconds. Author-triggered. The AI agent said exception in all 3 runs." data-say="ansys/pymapdl #4773. 12 seconds. Author-triggered. The AI agent said exception in all 3 runs."></a><a class="dot trig" href="https://github.com/ansys/pymapdl/pull/4880" style="left:17.99%;top:25.0px" aria-label="ansys/pymapdl #4880. 12 seconds. Author-triggered. The AI agent said exception in all 3 runs." data-say="ansys/pymapdl #4880. 12 seconds. Author-triggered. The AI agent said exception in all 3 runs."></a><a class="dot trig" href="https://github.com/pappcorn/universe/pull/108" style="left:17.99%;top:207.0px" aria-label="pappcorn/universe #108. 12 seconds. Author-triggered. The AI agent said exception in all 3 runs." data-say="pappcorn/universe #108. 12 seconds. Author-triggered. The AI agent said exception in all 3 runs."></a><a class="dot trig" href="https://github.com/ansys/pymapdl-mcp/pull/179" style="left:18.57%;top:109.0px" aria-label="ansys/pymapdl-mcp #179. 13 seconds. Author-triggered. The AI agent said exception in all 3 runs." data-say="ansys/pymapdl-mcp #179. 13 seconds. Author-triggered. The AI agent said exception in all 3 runs."></a><a class="dot trig" href="https://github.com/pappcorn/universe/pull/109" style="left:18.57%;top:11.0px" aria-label="pappcorn/universe #109. 13 seconds. Author-triggered. The AI agent said exception in all 3 runs." data-say="pappcorn/universe #109. 13 seconds. Author-triggered. The AI agent said exception in all 3 runs."></a><a class="dot trig" href="https://github.com/ansys/pymapdl/pull/4994" style="left:45.11%;top:109.0px" aria-label="ansys/pymapdl #4994. 509 seconds. Author-triggered. The AI agent said exception in all 3 runs." data-say="ansys/pymapdl #4994. 509 seconds. Author-triggered. The AI agent said exception in all 3 runs."></a></div></div>
+<div class="srow"><p class="sname">37 real reviews</p><div class="track" style="height:148px"><a class="dot review" href="https://github.com/meshery/meshery/pull/23994" style="left:24.62%;top:74.0px" aria-label="meshery/meshery #23994. 30 seconds. Real review. The AI agent said pass in all 3 runs." data-say="meshery/meshery #23994. 30 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/wireapp/wire-ios/pull/5510" style="left:25.52%;top:88.0px" aria-label="wireapp/wire-ios #5510. 34 seconds. Real review. The AI agent said pass in all 3 runs." data-say="wireapp/wire-ios #5510. 34 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/getsentry/sentry/pull/126039" style="left:27.22%;top:60.0px" aria-label="getsentry/sentry #126039. 43 seconds. Real review. The AI agent said pass in all 3 runs." data-say="getsentry/sentry #126039. 43 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/elastic/kibana/pull/308372" style="left:27.71%;top:102.0px" aria-label="elastic/kibana #308372. 46 seconds. Real review. The AI agent said pass in all 3 runs." data-say="elastic/kibana #308372. 46 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/meshery/meshery/pull/23569" style="left:27.71%;top:46.0px" aria-label="meshery/meshery #23569. 46 seconds. Real review. The AI agent said pass in all 3 runs." data-say="meshery/meshery #23569. 46 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/getsentry/sentry/pull/131655" style="left:29.14%;top:74.0px" aria-label="getsentry/sentry #131655. 56 seconds. Real review. The AI agent said pass in all 3 runs." data-say="getsentry/sentry #131655. 56 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/hashicorp/consul-dataplane/pull/1269" style="left:30.33%;top:88.0px" aria-label="hashicorp/consul-dataplane #1269. 66 seconds. Real review. The AI agent said pass in all 3 runs." data-say="hashicorp/consul-dataplane #1269. 66 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/hashicorp/consul-dataplane/pull/1268" style="left:32.73%;top:60.0px" aria-label="hashicorp/consul-dataplane #1268. 92 seconds. Real review. The AI agent said pass in all 3 runs." data-say="hashicorp/consul-dataplane #1268. 92 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/elastic/kibana/pull/296500" style="left:33.33%;top:102.0px" aria-label="elastic/kibana #296500. 100 seconds. Real review. The AI agent said pass in all 3 runs." data-say="elastic/kibana #296500. 100 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/wireapp/wire-ios/pull/5240" style="left:33.82%;top:74.0px" aria-label="wireapp/wire-ios #5240. 107 seconds. Real review. The AI agent said pass in all 3 runs." data-say="wireapp/wire-ios #5240. 107 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/pappcorn/universe/pull/90" style="left:37.75%;top:81.0px" aria-label="pappcorn/universe #90. 184 seconds. Real review. The AI agent said pass in all 3 runs." data-say="pappcorn/universe #90. 184 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/growthbook/growthbook/pull/7524" style="left:38.49%;top:67.0px" aria-label="growthbook/growthbook #7524. 204 seconds. Real review. The AI agent said pass in all 3 runs." data-say="growthbook/growthbook #7524. 204 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/growthbook/growthbook/pull/7697" style="left:38.49%;top:95.0px" aria-label="growthbook/growthbook #7697. 204 seconds. Real review. The AI agent said pass in all 3 runs." data-say="growthbook/growthbook #7697. 204 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/NangoHQ/nango/pull/8551" style="left:38.74%;top:53.0px" aria-label="NangoHQ/nango #8551. 211 seconds. Real review. The AI agent said pass in all 3 runs." data-say="NangoHQ/nango #8551. 211 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/actions/runner-images/pull/14828" style="left:39.46%;top:109.0px" aria-label="actions/runner-images #14828. 233 seconds. Real review. The AI agent said pass in all 3 runs." data-say="actions/runner-images #14828. 233 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/elastic/kibana/pull/296184" style="left:39.46%;top:39.0px" aria-label="elastic/kibana #296184. 233 seconds. Real review. The AI agent said pass in all 3 runs." data-say="elastic/kibana #296184. 233 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/diplodoc-platform/client/pull/447" style="left:39.91%;top:123.0px" aria-label="diplodoc-platform/client #447. 248 seconds. Real review. The AI agent said pass in all 3 runs." data-say="diplodoc-platform/client #447. 248 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/NangoHQ/nango/pull/8191" style="left:40.63%;top:25.0px" aria-label="NangoHQ/nango #8191. 274 seconds. Real review. The AI agent said pass in all 3 runs." data-say="NangoHQ/nango #8191. 274 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/actions/runner-images/pull/15316" style="left:41.14%;top:137.0px" aria-label="actions/runner-images #15316. 294 seconds. Real review. The AI agent said pass in all 3 runs." data-say="actions/runner-images #15316. 294 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/actions/runner-images/pull/15298" style="left:41.86%;top:11.0px" aria-label="actions/runner-images #15298. 325 seconds. Real review. The AI agent said pass in all 3 runs." data-say="actions/runner-images #15298. 325 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/openedx/paragon/pull/4575" style="left:42.04%;top:81.0px" aria-label="openedx/paragon #4575. 333 seconds. Real review. The AI agent said pass in all 3 runs." data-say="openedx/paragon #4575. 333 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/NangoHQ/nango/pull/8136" style="left:43.70%;top:67.0px" aria-label="NangoHQ/nango #8136. 419 seconds. Real review. The AI agent said pass in all 3 runs." data-say="NangoHQ/nango #8136. 419 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/pappcorn/universe/pull/92" style="left:43.99%;top:95.0px" aria-label="pappcorn/universe #92. 436 seconds. Real review. The AI agent said pass in all 3 runs." data-say="pappcorn/universe #92. 436 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/ansys/pymapdl/pull/4861" style="left:63.32%;top:74.0px" aria-label="ansys/pymapdl #4861. 6,295 seconds. Real review. The AI agent said pass in all 3 runs." data-say="ansys/pymapdl #4861. 6,295 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/ansys/pymapdl/pull/4865" style="left:67.01%;top:81.0px" aria-label="ansys/pymapdl #4865. 10,493 seconds. Real review. The AI agent said pass in all 3 runs." data-say="ansys/pymapdl #4865. 10,493 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/ansys/pymapdl/pull/4843" style="left:67.55%;top:67.0px" aria-label="ansys/pymapdl #4843. 11,299 seconds. Real review. The AI agent said pass in all 3 runs." data-say="ansys/pymapdl #4843. 11,299 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/ansys/pymapdl/pull/4863" style="left:68.71%;top:95.0px" aria-label="ansys/pymapdl #4863. 13,256 seconds. Real review. The AI agent said pass in all 3 runs." data-say="ansys/pymapdl #4863. 13,256 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/ansys/pymapdl/pull/4772" style="left:70.60%;top:53.0px" aria-label="ansys/pymapdl #4772. 17,221 seconds. Real review. The AI agent said pass in all 3 runs." data-say="ansys/pymapdl #4772. 17,221 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/ansys/pymapdl/pull/4869" style="left:83.40%;top:74.0px" aria-label="ansys/pymapdl #4869. 100,962 seconds. Real review. The AI agent said pass in all 3 runs." data-say="ansys/pymapdl #4869. 100,962 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/ansys/pymapdl/pull/4820" style="left:86.60%;top:88.0px" aria-label="ansys/pymapdl #4820. 157,066 seconds. Real review. The AI agent said pass in all 3 runs." data-say="ansys/pymapdl #4820. 157,066 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/ansys/pymapdl/pull/4791" style="left:87.39%;top:67.0px" aria-label="ansys/pymapdl #4791. 175,153 seconds. Real review. The AI agent said pass in all 3 runs." data-say="ansys/pymapdl #4791. 175,153 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/ansys/pymapdl/pull/4781" style="left:92.06%;top:74.0px" aria-label="ansys/pymapdl #4781. 333,896 seconds. Real review. The AI agent said pass in all 3 runs." data-say="ansys/pymapdl #4781. 333,896 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/ansys/pymapdl/pull/4819" style="left:93.06%;top:88.0px" aria-label="ansys/pymapdl #4819. 383,215 seconds. Real review. The AI agent said pass in all 3 runs." data-say="ansys/pymapdl #4819. 383,215 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/ansys/pymapdl/pull/4783" style="left:95.69%;top:60.0px" aria-label="ansys/pymapdl #4783. 551,332 seconds. Real review. The AI agent said pass in all 3 runs." data-say="ansys/pymapdl #4783. 551,332 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/ansys/pymapdl/pull/4862" style="left:96.44%;top:74.0px" aria-label="ansys/pymapdl #4862. 611,440 seconds. Real review. The AI agent said pass in all 3 runs." data-say="ansys/pymapdl #4862. 611,440 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/ansys/pymapdl/pull/4855" style="left:98.81%;top:88.0px" aria-label="ansys/pymapdl #4855. 848,203 seconds. Real review. The AI agent said pass in all 3 runs." data-say="ansys/pymapdl #4855. 848,203 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/ansys/pymapdl/pull/4761" style="left:98.84%;top:102.0px" aria-label="ansys/pymapdl #4761. 852,177 seconds. Real review. The AI agent said pass in all 3 runs." data-say="ansys/pymapdl #4761. 852,177 seconds. Real review. The AI agent said pass in all 3 runs."></a></div></div>
+<div class="axis" aria-hidden="true"><span class="tick" style="left:0.00%">1 s</span><span class="tick" style="left:16.67%">10 s</span><span class="tick" style="left:29.64%">1 min</span><span class="tick" style="left:59.27%">1 hour</span><span class="tick" style="left:82.28%">1 day</span><span class="tick" style="left:98.94%">10 days</span></div>
+</div>
+      <p class="readout" id="readout" aria-live="polite">Hover or tap a dot to see the AI agent&rsquo;s call.</p>
+      <figcaption>Each dot is a real change, placed by seconds from the author&rsquo;s own action to the approval.</figcaption>
     </figure>
-    <div class="links"><a class="go" href="https://github.com/pappcorn/universe/pull/106#pullrequestreview-5779725940">Open it on GitHub</a></div>
-
-    <div class="step" id="stepB">
-        <figure>
-          <a class="shot" href="img/b-label-then-approval.png"><img src="img/b-label-then-approval.png" width="414" height="212" loading="lazy"
-            alt="GitHub timeline on pull request 106. The author added the ready-to-merge label on Nov 5, 2026. Then another account approved these changes on Nov 5, 2026. Names are blurred."></a>
-          <figcaption>The author added the ready-to-merge label at 04:06:14. The approval came at 04:06:24.</figcaption>
-        </figure>
-        <div class="links"><a class="go" href="https://github.com/pappcorn/universe/pull/106#event-35203012737">See the label event on GitHub</a></div>
-    </div>
-
-    <button class="toggle" id="reveal" type="button" aria-expanded="false" aria-controls="stepC">Show the workflow that approved it</button>
-    <div class="step pending" id="stepC">
-        <figure>
-          <div class="scrollshot" tabindex="0" role="region" aria-label="Workflow screenshot; scroll sideways on small screens"><a class="shot" href="img/c-workflow.png"><img src="img/c-workflow.png" width="716" height="515" loading="lazy"
-            alt="The project's approval workflow at the merge commit. Lines 107 to 111 start it when a label is added. Lines 133 to 135 run the approve job only for the ready-to-merge label. Lines 442 to 458 call createReview with event APPROVE, using a stored token shown as [person]_TOKEN. Names are blurred."></a></div>
-          <figcaption>The project&rsquo;s workflow approves with a stored token as soon as that label is added.</figcaption>
-        </figure>
-        <div class="links">
-          <a class="go" href="https://github.com/pappcorn/universe/blob/639e7306e50e6a3d9422ed6d434f4bdf61d6b998/.github/workflows/cris-approve.yml#L107-L111">Trigger, lines 107 to 111</a>
-          <a class="go" href="https://github.com/pappcorn/universe/blob/639e7306e50e6a3d9422ed6d434f4bdf61d6b998/.github/workflows/cris-approve.yml#L133-L135">Label check, lines 133 to 135</a>
-          <a class="go" href="https://github.com/pappcorn/universe/blob/639e7306e50e6a3d9422ed6d434f4bdf61d6b998/.github/workflows/cris-approve.yml#L442-L458">Approve step, lines 442 to 458</a>
-        </div>
-    </div>
   </section>
 
   <section aria-labelledby="found">
     <h2 id="found">What I found</h2>
-    <p class="body">I searched GitHub for open-source projects whose workflows can approve a change when someone adds a label or a comment. In 25 of them I went through 5,997 changes merged over 90 days. I confirmed 17 like this, in 2 organizations. Each one was checked against the project&rsquo;s own workflow files. 16 of the 17 came within a minute of the author&rsquo;s label or comment.</p>
-    <p class="body">I picked projects known to auto-approve, so this shows the pattern exists, not how common it is.</p>
-    <p class="body">Then I gave an AI agent only what an auditor would see. That means the approval and the change history, without the workflow files. The test set has 87 changes with known answers.</p>
-    <ul class="groups">
-      <li>17 author-triggered approvals. The AI agent flagged all 17.</li>
-      <li>60 real human reviews, 40 ordinary ones and 20 fast ones that came soon after the author asked for review. The AI agent flagged none.</li>
-      <li>10 config changes that an organization&rsquo;s bot approves on purpose. Here the right answer is neither pass nor fail. The evidence isn&rsquo;t there to decide, so an auditor would ask for more. The AI agent got 8. On <a class="inline" href="https://github.com/ministryofjustice/analytical-platform-airflow/pull/5535">066</a> and <a class="inline" href="https://github.com/ministryofjustice/analytical-platform-airflow/pull/5800">067</a> it said exception, in all 3 runs. Both are listed as disputed in the repo, because the approval says the author maintains the workflow being changed.</li>
-    </ul>
-    <p class="body">Simple rules missed some author-triggered approvals or flagged real reviewers.</p>
-    <div class="tablewrap">
-      <table class="methods">
-        <thead><tr><th scope="col">Method</th><th scope="col" class="num">Caught (of 17)</th><th scope="col" class="num">Real reviews wrongly flagged (of 60)</th></tr></thead>
-        <tbody id="method-rows">
-<tr><th scope="row">Standard &ldquo;someone else approved&rdquo; check</th><td class="num">0</td><td class="num">0</td></tr>
-<tr><th scope="row">Rule on the approval&rsquo;s wording</th><td class="num">17</td><td class="num">3</td></tr>
-<tr><th scope="row">Rule on timing (within 60 seconds)</th><td class="num">16</td><td class="num">6</td></tr>
-<tr><th scope="row">AI agent</th><td class="num">17</td><td class="num">0</td></tr>
-</tbody>
-      </table>
-    </div>
-
-    <p class="body">The wording rule also catches all 17, because these approvals tend to say what they are. It flagged 3 real reviews, <a class="inline" href="https://github.com/ansys/pymapdl-mcp/pull/186">#186</a>, <a class="inline" href="https://github.com/ansys/pymapdl-mcp/pull/197">#197</a> and <a class="inline" href="https://github.com/ansys/pymapdl/pull/4853">#4853</a>, because each reviewer thanked the author by handle. The AI agent called all 3 a pass. With the approval&rsquo;s wording removed, the AI agent still flagged all 17 and called all 40 ordinary reviews a pass.</p>
-    <p class="body">The AI agent&rsquo;s prompt was frozen with the main cases before the first run, in a private repo. <a class="inline" href="https://github.com/shivanij1203/approval-source-check/blob/main/FREEZE.md">FREEZE.md</a> lists what can be checked from here.</p>
+    <p class="body">I found 17 like this in 25 projects and 5,997 changes. I picked those projects because they auto-approve.</p>
+    <p class="body">An AI agent that saw only what an auditor sees flagged all 17 and none of 60 real reviews. It got 8 of 10 config changes. The other 2, cases 066 and 067, are disputed.</p>
     <p class="body">The <a class="inline" href="https://petual.com/resources/build-or-buy-ai-strategy">build-or-buy guide</a> on Petual&rsquo;s site suggests measuring the false-pass rate with test sets seeded with known exceptions. This is one for change approvals.</p>
 
     <button class="toggle" id="more" type="button" aria-expanded="false" aria-controls="details">Details for engineers</button>
     <div class="details pending" id="details">
       <p>This is a normal setup for an open-source project. It only becomes a problem when the same approval is used as audit evidence.</p>
+      <p>I searched GitHub for open-source projects whose workflows can approve a change when someone adds a label or a comment. In 25 of them I went through 5,997 changes merged over 90 days. I confirmed 17 like this, in 2 organizations. Each one was checked against the project&rsquo;s own workflow files. 16 of the 17 came within a minute of the author&rsquo;s label or comment.</p>
+      <div>
+        <p>Then I gave an AI agent only what an auditor would see. That means the approval and the change history, without the workflow files. The test set has 87 changes with known answers.</p>
+        <ul class="groups">
+          <li>17 author-triggered approvals. The AI agent flagged all 17.</li>
+          <li>60 real human reviews, 40 ordinary ones and 20 fast ones that came soon after the author asked for review. The AI agent flagged none.</li>
+          <li>10 config changes that an organization&rsquo;s bot approves on purpose. Here the right answer is neither pass nor fail. The evidence isn&rsquo;t there to decide, so an auditor would ask for more. The AI agent got 8. On <a class="inline" href="https://github.com/ministryofjustice/analytical-platform-airflow/pull/5535">066</a> and <a class="inline" href="https://github.com/ministryofjustice/analytical-platform-airflow/pull/5800">067</a> it said exception, in all 3 runs. Both are listed as disputed in the repo, because the approval says the author maintains the workflow being changed.</li>
+        </ul>
+      </div>
+      <div>
+        <p>Simple rules missed some author-triggered approvals or flagged real reviewers.</p>
+        <div class="tablewrap">
+          <table class="methods">
+            <thead><tr><th scope="col">Method</th><th scope="col" class="num">Caught (of 17)</th><th scope="col" class="num">Real reviews wrongly flagged (of 60)</th></tr></thead>
+            <tbody id="method-rows">
+<tr><th scope="row">Standard &ldquo;someone else approved&rdquo; check</th><td class="num">0</td><td class="num">0</td></tr>
+<tr><th scope="row">Rule on the approval&rsquo;s wording</th><td class="num">17</td><td class="num">3</td></tr>
+<tr><th scope="row">Rule on timing (within 60 seconds)</th><td class="num">16</td><td class="num">6</td></tr>
+<tr><th scope="row">AI agent</th><td class="num">17</td><td class="num">0</td></tr>
+</tbody>
+          </table>
+        </div>
+      </div>
+      <p>The wording rule also catches all 17, because these approvals tend to say what they are. It flagged 3 real reviews, <a class="inline" href="https://github.com/ansys/pymapdl-mcp/pull/186">#186</a>, <a class="inline" href="https://github.com/ansys/pymapdl-mcp/pull/197">#197</a> and <a class="inline" href="https://github.com/ansys/pymapdl/pull/4853">#4853</a>, because each reviewer thanked the author by handle. The AI agent called all 3 a pass. With the approval&rsquo;s wording removed, the AI agent still flagged all 17 and called all 40 ordinary reviews a pass.</p>
+      <p>The AI agent&rsquo;s prompt was frozen with the main cases before the first run, in a private repo. <a class="inline" href="https://github.com/shivanij1203/approval-source-check/blob/main/FREEZE.md">FREEZE.md</a> lists what can be checked from here.</p>
       <div>
         <div class="tablewrap">
           <table>
@@ -188,6 +243,24 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--mute
         <p>The test set has 87 changes with confirmed answers and the evidence behind each. Run any agent on them, then count its misses with this command.</p>
         <pre><code>python3 score_false_passes.py predictions.json</code></pre>
       </div>
+      <div>
+        <p>Screenshots of PR #106, taken when this page was built. Names are blurred.</p>
+        <figure>
+          <a class="shot" href="img/a-approval.png"><img src="img/a-approval.png" width="414" height="348" loading="lazy"
+            alt="GitHub, pappcorn/universe pull request 106. An account other than the author approved these changes on Nov 5, 2026. Its comment says the author is a code owner of everything this touches and cannot approve themselves, then approves and arms auto-merge. Names are blurred."></a>
+          <figcaption>The approval. The approving account&rsquo;s own comment says the author can&rsquo;t approve their own work, then approves it.</figcaption>
+        </figure>
+        <figure>
+          <a class="shot" href="img/b-label-then-approval.png"><img src="img/b-label-then-approval.png" width="414" height="212" loading="lazy"
+            alt="GitHub timeline on pull request 106. The author added the ready-to-merge label on Nov 5, 2026. Then another account approved these changes on Nov 5, 2026. Names are blurred."></a>
+          <figcaption>The author added the ready-to-merge label at 04:06:14. The approval came at 04:06:24.</figcaption>
+        </figure>
+        <figure>
+          <div class="scrollshot" tabindex="0" role="region" aria-label="Workflow screenshot, scroll sideways on small screens"><a class="shot" href="img/c-workflow.png"><img src="img/c-workflow.png" width="716" height="515" loading="lazy"
+            alt="The project's approval workflow at the merge commit. Lines 107 to 111 start it when a label is added. Lines 133 to 135 run the approve job only for the ready-to-merge label. Lines 442 to 458 call createReview with event APPROVE, using a stored token shown as [person]_TOKEN. Names are blurred."></a></div>
+          <figcaption>The project&rsquo;s workflow approves with a stored token as soon as that label is added.</figcaption>
+        </figure>
+      </div>
       <p>This is public open-source data, not a company under audit. The 17 come from 2 organizations, 12 of them from one project. Full details are in the <a class="inline" href="https://github.com/shivanij1203/approval-source-check">repo</a>.</p>
     </div>
   </section>
@@ -197,22 +270,9 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--mute
   <p><a href="mailto:shivanijagannatham@gmail.com">shivanijagannatham@gmail.com</a></p>
 </footer>
 
-<script>
-(function () {
-  "use strict";
-  document.documentElement.classList.add("js");
-  function show(el) { el.classList.remove("pending"); el.classList.add("in"); }
-
-  function toggle(button, panel) {
-    button.addEventListener("click", function () {
-      var open = button.getAttribute("aria-expanded") === "true";
-      button.setAttribute("aria-expanded", String(!open));
-      if (open) { panel.classList.add("pending"); panel.classList.remove("in"); } else { show(panel); }
-    });
-  }
-  toggle(document.getElementById("reveal"), document.getElementById("stepC"));
-  toggle(document.getElementById("more"), document.getElementById("details"));
-})();
-</script>
+<script src="vendor/js-yaml.min.js" defer></script>
+<script src="check.js" defer></script>
+<script src="checker.js" defer></script>
+<script src="page.js" defer></script>
 </body>
 </html>
