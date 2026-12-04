@@ -296,5 +296,5 @@
       run(input.value, true);
     });
   });
-  run(result.getAttribute("data-pr"), false);
+  if (result.getAttribute("data-pr")) run(result.getAttribute("data-pr"), false);
 })();

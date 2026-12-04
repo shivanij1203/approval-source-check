@@ -93,27 +93,38 @@
       });
     }
 
-    layout();
-    paint(lit);
-    var width = canvas.clientWidth;
-    window.addEventListener("resize", function () {
-      if (canvas.clientWidth === width) return;
-      width = canvas.clientWidth;
+    if (canvas.clientWidth) { start(); return; }
+    /* Inside the closed details the canvas has no width yet. Draw it once it gets one. */
+    var sized = new ResizeObserver(function () {
+      if (!canvas.clientWidth) return;
+      sized.disconnect();
+      start();
+    });
+    sized.observe(canvas);
+
+    function start() {
       layout();
       paint(lit);
-    });
-    if (lit > 0) return;
-    if (!("IntersectionObserver" in window)) { lit = 1e9; paint(lit); return; }
-    var seen = new IntersectionObserver(function (entries) {
-      if (!entries.some(function (e) { return e.isIntersecting; })) return;
-      seen.disconnect();
-      var start = performance.now(), end = (hits.length - 1) * STAGGER_MS + GROW_MS;
-      (function tick(now) {
-        lit = now - start;
+      var width = canvas.clientWidth;
+      window.addEventListener("resize", function () {
+        if (!canvas.clientWidth || canvas.clientWidth === width) return;
+        width = canvas.clientWidth;
+        layout();
         paint(lit);
-        if (lit < end) requestAnimationFrame(tick); else { lit = 1e9; canvas.setAttribute("data-lit", "true"); }
-      })(start);
-    }, { threshold: 0.4 });
-    seen.observe(canvas);
+      });
+      if (lit > 0) return;
+      if (!("IntersectionObserver" in window)) { lit = 1e9; paint(lit); return; }
+      var seen = new IntersectionObserver(function (entries) {
+        if (!entries.some(function (e) { return e.isIntersecting; })) return;
+        seen.disconnect();
+        var begin = performance.now(), end = (hits.length - 1) * STAGGER_MS + GROW_MS;
+        (function tick(now) {
+          lit = now - begin;
+          paint(lit);
+          if (lit < end) requestAnimationFrame(tick); else { lit = 1e9; canvas.setAttribute("data-lit", "true"); }
+        })(begin);
+      }, { threshold: 0.4 });
+      seen.observe(canvas);
+    }
   }
 })();

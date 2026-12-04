@@ -39,8 +39,8 @@ does not see. An agent under test should get only the pull request evidence belo
 - `prompt.md` is the AI agent's prompt, verbatim.
 - `FREEZE.md` lists when `cases.json` and `cases_hard.json` were frozen, with their hashes.
 - `check.js` is the live check the page runs in the browser. It reads a pull request, its timeline, its workflow files at the merge commit and the run that approved, using GitHub's public API without a token. It ports three of the four checks from the study code. The workflow approves with a stored token, the approval falls inside that step's run, and the author's own event started the run. The fourth, which accounts approve like a token, needs every approval in a repo and is not part of it. Run on all 87 cases, it agrees with `labels.csv` on every one.
-- `checker.js` shows the result with roles only and masks names in workflow lines. `page.js` runs the details toggle and the dot strip. `vendor/js-yaml.min.js` is js-yaml 4.1.0 (MIT), used to read workflow files.
-- `index.html` is the page. `build_page.py` writes its two tables and the dot strip as static HTML from `author_triggered.csv` and `results.csv`, and fails if a number in the page's text no longer matches them. It is served at https://shivanij1203.github.io/approval-source-check/.
+- `checker.js` shows the result with roles only and masks names in workflow lines. `story.js` plays the first-screen ticket, the 17 case cards and the method chart, and shows their final state when reduced motion is on. `page.js` runs the details toggle, the dot strip and the dot grid. `vendor/js-yaml.min.js` is js-yaml 4.1.0 (MIT), used to read workflow files.
+- `index.html` is the page. `build_page.py` writes the ticket, the 17 cards, the method chart, its two tables, the dot strip and the dot grid's numbers as static HTML from `author_triggered.csv`, `results.csv` and `search_totals.json`, and fails if a number in the page's text no longer matches them. It is served at https://shivanij1203.github.io/approval-source-check/.
 
 No file here holds an account name. The pull request links lead to GitHub pages that do.
 
