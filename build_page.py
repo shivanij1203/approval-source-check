@@ -4,16 +4,15 @@ Usage:
     python3 build_page.py
 
 Reads author_triggered.csv (the 17 author-triggered changes) and results.csv (every
-method's call on every case). Rewrites the HTML between the TABLE markers in index.html
-and fails if a number written in the page's text no longer matches the data.
+method's call on every case). Replaces the rows of <tbody id="method-rows"> and
+<tbody id="change-rows"> in index.html, and fails if a number or link the page's text
+states no longer matches the data.
 """
 
 import csv
 import html
 import re
 
-CHANGES = ("<!-- CHANGES START -->", "<!-- CHANGES END -->")
-METHODS = ("<!-- METHODS START -->", "<!-- METHODS END -->")
 # Rows of the method table: label on the page, and how a method's call is read from results.csv.
 METHOD_ROWS = (
     ('Standard &ldquo;someone else approved&rdquo; check', lambda r: [r["standard_test"]]),
@@ -22,13 +21,18 @@ METHOD_ROWS = (
     ("AI agent", lambda r: [r[f"agent_call_run{n}"] for n in (1, 2, 3)]),  # all 3 runs must agree
 )
 # Numbers the page's prose states; the build fails if the data says otherwise.
-PROSE = {"author_triggered": 17, "real_reviews": 60, "test_set": 87,
-         "agent_caught": 17, "agent_flagged": 0}
+STATED = {"test_set": 87, "author_triggered": 17, "agent_caught": 17, "within_a_minute": 16,
+          "real_reviews": 60, "ordinary_reviews": 40, "fast_reviews": 20, "agent_flagged": 0,
+          "config": 10, "agent_config_right": 8, "wording_flagged": 3}
 
 
 def read_csv(path: str) -> list[dict]:
     with open(path, newline="") as f:
         return list(csv.DictReader(f))
+
+
+def runs(r: dict) -> list[str]:
+    return [r[f"agent_call_run{n}"] for n in (1, 2, 3)]
 
 
 def change_rows(rows: list[dict]) -> str:
@@ -57,11 +61,37 @@ def method_rows(results: list[dict]) -> tuple[str, dict]:
     return "\n".join(out), counts
 
 
-def put(page: str, markers: tuple[str, str], body: str) -> str:
-    start, end = markers
-    page, n = re.subn(re.escape(start) + r".*?" + re.escape(end), lambda _: f"{start}\n{body}\n{end}", page, flags=re.S)
+def found_in_data(results: list[dict], changes: list[dict], counts: dict) -> dict:
+    group = lambda g: [r for r in results if r["group"].startswith(g)]
+    config = group("C")
+    return {"test_set": len(results), "author_triggered": len(changes),
+            "agent_caught": counts["AI agent"][0],
+            "within_a_minute": sum(int(r["seconds_author_event_to_approval"]) < 60 for r in changes),
+            "real_reviews": len(group("P")) + len(group("H")), "ordinary_reviews": len(group("P")),
+            "fast_reviews": len(group("H")), "agent_flagged": counts["AI agent"][1],
+            "config": len(config),
+            "agent_config_right": sum(all(c == r["expected_call"] for c in runs(r)) for r in config),
+            "wording_flagged": counts["Rule on the approval&rsquo;s wording"][1]}
+
+
+def check_links(page: str, results: list[dict]) -> None:
+    """Every PR the prose names must be the one the data says: the wording rule's flags and the disputed cases."""
+    flagged = [r for r in results if r["group"][0] in "PH" and r["text_rule"] != "Pass"]
+    disputed = [r for r in results if r["note"].startswith("disputed")]
+    if any(runs(r) != ["Pass"] * 3 for r in flagged):
+        raise SystemExit("the page says the AI agent passed every review the wording rule flagged")
+    if [r["case_id"] for r in disputed] != ["case-066", "case-067"]:
+        raise SystemExit(f"the page names cases 066 and 067 as disputed, the data has {[r['case_id'] for r in disputed]}")
+    missing = [r["pr_url"] for r in flagged + disputed if f'href="{r["pr_url"]}"' not in page]
+    if missing:
+        raise SystemExit(f"index.html does not link these PRs its text names: {missing}")
+
+
+def put(page: str, tbody_id: str, body: str) -> str:
+    pattern = rf'(<tbody id="{tbody_id}">).*?(</tbody>)'
+    page, n = re.subn(pattern, lambda m: f"{m.group(1)}\n{body}\n{m.group(2)}", page, flags=re.S)
     if n != 1:
-        raise SystemExit(f"index.html needs exactly one {start} block")
+        raise SystemExit(f'index.html needs exactly one <tbody id="{tbody_id}">')
     return page
 
 
@@ -69,14 +99,14 @@ def main() -> None:
     changes = sorted(read_csv("author_triggered.csv"), key=lambda r: r["approved_at"])
     results = read_csv("results.csv")
     table, counts = method_rows(results)
-    found = {"author_triggered": len(changes), "real_reviews": sum(r["group"][0] in "PH" for r in results),
-             "test_set": len(results), "agent_caught": counts["AI agent"][0], "agent_flagged": counts["AI agent"][1]}
-    wrong = {k: (PROSE[k], v) for k, v in found.items() if PROSE[k] != v}
+    found = found_in_data(results, changes, counts)
+    wrong = {k: (STATED[k], v) for k, v in found.items() if STATED[k] != v}
     if wrong:
         raise SystemExit(f"the page's text no longer matches the data (stated, found): {wrong}")
     with open("index.html") as f:
         page = f.read()
-    page = put(put(page, CHANGES, change_rows(changes)), METHODS, table)
+    check_links(page, results)
+    page = put(put(page, "method-rows", table), "change-rows", change_rows(changes))
     with open("index.html", "w") as f:
         f.write(page)
     print(f"index.html: {len(changes)} changes, method table {counts}")

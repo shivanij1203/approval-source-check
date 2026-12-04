@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>An approval the author produced</title>
-<meta name="description" content="The author added a label. Ten seconds later, someone else's account approved the change. 17 real cases and a test set of 87 changes.">
+<title>Approvals that pass as review</title>
+<meta name="description" content="A script approved these changes under another account, started by the author's own label or comment. 17 real cases, and a test set of 87 changes with known answers.">
 <link rel="icon" href="data:,">
 <style>
 :root{
@@ -60,11 +60,13 @@ td.num,th.num{text-align:right;padding-right:0;font-variant-numeric:tabular-nums
 .date{white-space:nowrap;font-variant-numeric:tabular-nums}
 .repo-org{color:var(--muted)}
 .short{display:none}
-a.inline{padding:12px 6px;margin:0 -6px}
+a.inline{padding:12px 7px;margin:0 -7px}
 .note{margin-top:12px;color:var(--soft);font-size:16px;max-width:64ch}
 .details{margin-top:8px}
 .details > * + *{margin-top:18px}
-pre{margin:12px 0 0;background:var(--panel);border:1px solid var(--line2);border-radius:6px;padding:14px 16px;overflow-x:auto;font:15px/1.5 var(--mono)}
+pre{margin:12px 0 0;background:var(--panel);border:1px solid var(--line2);border-radius:6px;padding:14px 16px;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.5 var(--mono)}
+.groups{margin:12px 0 0;padding-left:20px;max-width:64ch}
+.groups li{margin:8px 0}
 footer{padding-top:22px;padding-bottom:40px;border-top:1px solid var(--line);color:var(--muted);font-size:15px}
 footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--muted)}
 [hidden]{display:none!important}
@@ -91,11 +93,11 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--mute
 <main>
   <section aria-labelledby="claim">
     <h1 id="claim">The author added a label. Ten seconds later, someone else&rsquo;s account approved the change.</h1>
-    <p class="lede">Teams that have to prove every change was reviewed by a second person, like public companies under SOX, would count this as reviewed. Nobody reviewed it.</p>
+    <p class="lede">Companies that test change approvals, like public companies under SOX, check that someone other than the author approved each change. This one passes that check. A script approved it under that account, started by the author&rsquo;s label.</p>
 
     <figure>
-      <a class="shot" href="img/a-approval.png"><img src="img/a-approval.png" width="414" height="327"
-        alt="GitHub, pappcorn/universe pull request 106: an account other than the author approved these changes and left the comment: Approved by [name blurred]. The author (@[name blurred]) is a code owner of everything this touches and cannot approve themselves. Gate is green. I approve and arm GitHub's native auto-merge."></a>
+      <a class="shot" href="img/a-approval.png"><img src="img/a-approval.png" width="414" height="348"
+        alt="GitHub, pappcorn/universe pull request 106. An account other than the author approved these changes on Nov 5, 2026. Its comment says the author is a code owner of everything this touches and cannot approve themselves, then approves and arms auto-merge. Names are blurred."></a>
       <figcaption>The approval on PR #106. The approving account&rsquo;s own comment says the author can&rsquo;t approve their own work, then approves it. Names are blurred; the change itself is public.</figcaption>
     </figure>
     <div class="links"><a class="go" href="https://github.com/pappcorn/universe/pull/106#pullrequestreview-5779725940">Open it on GitHub</a></div>
@@ -104,8 +106,8 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--mute
     <div id="before">
       <div class="step pending" id="stepB">
         <figure>
-          <a class="shot" href="img/b-label-then-approval.png"><img src="img/b-label-then-approval.png" width="414" height="174" loading="lazy"
-            alt="GitHub timeline on pull request 106: the PR author (name blurred) added the ready-to-merge label, then another account (name blurred) approved these changes."></a>
+          <a class="shot" href="img/b-label-then-approval.png"><img src="img/b-label-then-approval.png" width="414" height="212" loading="lazy"
+            alt="GitHub timeline on pull request 106. The author added the ready-to-merge label on Nov 5, 2026. Then another account approved these changes on Nov 5, 2026. Names are blurred."></a>
           <figcaption>The author added the ready-to-merge label at 04:06:14. The approval came at 04:06:24.</figcaption>
         </figure>
         <div class="links"><a class="go" href="https://github.com/pappcorn/universe/pull/106#event-35203012737">See the label event on GitHub</a></div>
@@ -113,7 +115,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--mute
       <div class="step pending" id="stepC">
         <figure>
           <div class="scrollshot" tabindex="0" role="region" aria-label="Workflow screenshot; scroll sideways on small screens"><a class="shot" href="img/c-workflow.png"><img src="img/c-workflow.png" width="716" height="515" loading="lazy"
-            alt="The project's approval workflow at the merge commit. Lines 107 to 111: it runs on pull_request, types labeled. Lines 133 to 135: the approve job runs if the label name is ready-to-merge. Lines 442 to 458: the step 'Approve as [name blurred]' calls createReview with event APPROVE, using github-token secrets.[person]_TOKEN."></a></div>
+            alt="The project's approval workflow at the merge commit. Lines 107 to 111 start it when a label is added. Lines 133 to 135 run the approve job only for the ready-to-merge label. Lines 442 to 458 call createReview with event APPROVE, using a stored token shown as [person]_TOKEN. Names are blurred."></a></div>
           <figcaption>The project&rsquo;s workflow approves with a stored token as soon as that label is added.</figcaption>
         </figure>
         <div class="links">
@@ -121,37 +123,43 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--mute
           <a class="go" href="https://github.com/pappcorn/universe/blob/639e7306e50e6a3d9422ed6d434f4bdf61d6b998/.github/workflows/cris-approve.yml#L133-L135">Label check, lines 133&ndash;135</a>
           <a class="go" href="https://github.com/pappcorn/universe/blob/639e7306e50e6a3d9422ed6d434f4bdf61d6b998/.github/workflows/cris-approve.yml#L442-L458">Approve step, lines 442&ndash;458</a>
         </div>
-        <p class="after">That&rsquo;s a reasonable shortcut for an open-source project. Inside a company that has to prove reviews, it would pass as a second person&rsquo;s approval.</p>
       </div>
     </div>
   </section>
 
   <section aria-labelledby="found">
     <h2 id="found">What I found</h2>
-    <p class="body">I searched GitHub for open-source projects whose workflows can approve a change when someone adds a label or a comment. In 25 of them I went through 5,997 changes merged over 90 days and confirmed 17 like this, in 2 organizations, each checked against the project&rsquo;s own workflow files.</p>
-    <p class="body">Then I gave an AI agent only what an auditor would see, the approval and the change history, without the workflow files. It flagged all 17 and none of 60 real reviews. Simple rules missed some or flagged real reviewers.</p>
+    <p class="body">I searched GitHub for open-source projects whose workflows can approve a change when someone adds a label or a comment. In 25 of them I went through 5,997 changes merged over 90 days. I confirmed 17 like this, in 2 organizations. Each one was checked against the project&rsquo;s own workflow files. 16 of the 17 came within a minute of the author&rsquo;s label or comment.</p>
+    <p class="body">Then I gave an AI agent only what an auditor would see. That means the approval and the change history, without the workflow files. The test set has 87 changes with known answers.</p>
+    <ul class="groups">
+      <li>17 author-triggered approvals. The AI agent flagged all 17.</li>
+      <li>60 real human reviews, 40 ordinary ones and 20 fast ones that came soon after the author asked for review. The AI agent flagged none.</li>
+      <li>10 config changes that an organization&rsquo;s bot approves on purpose. The right call is missing evidence. The AI agent got 8. The other 2, cases <a class="inline" href="https://github.com/ministryofjustice/analytical-platform-airflow/pull/5535">066</a> and <a class="inline" href="https://github.com/ministryofjustice/analytical-platform-airflow/pull/5800">067</a>, are listed as disputed in the repo. Their approval says the author maintains the workflow being changed, so it is arguably the author&rsquo;s own approval.</li>
+    </ul>
+    <p class="body">Simple rules missed some author-triggered approvals or flagged real reviewers.</p>
     <div class="tablewrap">
       <table class="methods">
         <thead><tr><th scope="col">Method</th><th scope="col" class="num">Caught (of 17)</th><th scope="col" class="num">Real reviews wrongly flagged (of 60)</th></tr></thead>
-        <tbody>
-<!-- METHODS START -->
+        <tbody id="method-rows">
 <tr><th scope="row">Standard &ldquo;someone else approved&rdquo; check</th><td class="num">0</td><td class="num">0</td></tr>
 <tr><th scope="row">Rule on the approval&rsquo;s wording</th><td class="num">17</td><td class="num">3</td></tr>
 <tr><th scope="row">Rule on timing (within 60 seconds)</th><td class="num">16</td><td class="num">6</td></tr>
 <tr><th scope="row">AI agent</th><td class="num">17</td><td class="num">0</td></tr>
-<!-- METHODS END -->
-        </tbody>
+</tbody>
       </table>
     </div>
 
+    <p class="body">The wording rule flagged 3 real reviews, <a class="inline" href="https://github.com/ansys/pymapdl-mcp/pull/186">#186</a>, <a class="inline" href="https://github.com/ansys/pymapdl-mcp/pull/197">#197</a> and <a class="inline" href="https://github.com/ansys/pymapdl/pull/4853">#4853</a>, because each reviewer thanked the author by handle. The AI agent called all 3 a pass.</p>
+    <p class="body">The <a class="inline" href="https://petual.com/resources/build-or-buy-ai-strategy">build-or-buy guide</a> on Petual&rsquo;s site suggests measuring the false-pass rate with test sets seeded with known exceptions. This is one for change approvals.</p>
+
     <button class="toggle" id="more" type="button" aria-expanded="false" aria-controls="details">Details for engineers</button>
     <div class="details pending" id="details">
+      <p>This is a normal setup for an open-source project. It only becomes a problem when the same approval is used as audit evidence.</p>
       <div>
         <div class="tablewrap">
           <table>
             <thead><tr><th scope="col">Repo</th><th scope="col">PR</th><th scope="col" class="date">Date</th><th scope="col">What the author did</th><th scope="col" class="num"><span class="long">Seconds to approval</span><span class="short">Seconds</span></th></tr></thead>
-            <tbody>
-<!-- CHANGES START -->
+            <tbody id="change-rows">
 <tr><td class="repo"><span class="repo-org">ansys/</span>pymapdl</td><td><a href="https://github.com/ansys/pymapdl/pull/4773">#4773</a></td><td class="date">2026-09-15</td><td>Commented LGTM</td><td class="num">12</td></tr>
 <tr><td class="repo"><span class="repo-org">ansys/</span>pymapdl-mcp</td><td><a href="https://github.com/ansys/pymapdl-mcp/pull/179">#179</a></td><td class="date">2026-09-17</td><td>Commented LGTM</td><td class="num">13</td></tr>
 <tr><td class="repo"><span class="repo-org">ansys/</span>pymapdl</td><td><a href="https://github.com/ansys/pymapdl/pull/4687">#4687</a></td><td class="date">2026-10-13</td><td>Commented LGTM</td><td class="num">11</td></tr>
@@ -169,15 +177,14 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--mute
 <tr><td class="repo"><span class="repo-org">pappcorn/</span>universe</td><td><a href="https://github.com/pappcorn/universe/pull/110">#110</a></td><td class="date">2026-11-08</td><td>Added label</td><td class="num">9</td></tr>
 <tr><td class="repo"><span class="repo-org">pappcorn/</span>universe</td><td><a href="https://github.com/pappcorn/universe/pull/109">#109</a></td><td class="date">2026-11-08</td><td>Added label</td><td class="num">13</td></tr>
 <tr><td class="repo"><span class="repo-org">ansys/</span>pymapdl</td><td><a href="https://github.com/ansys/pymapdl/pull/4994">#4994</a></td><td class="date">2026-12-02</td><td>Commented LGTM</td><td class="num">509</td></tr>
-<!-- CHANGES END -->
-            </tbody>
+</tbody>
           </table>
         </div>
-        <p class="note">#4994 ran about 8 minutes after the author&rsquo;s comment, and its approval cites that comment.</p>
+        <p class="note">#4994 came 509 seconds after the author&rsquo;s comment. Its approval cites that comment.</p>
         <p class="note">LGTM means &lsquo;looks good to me&rsquo;. A label is a tag the author adds to the change.</p>
       </div>
       <div>
-        <p>The test set: 87 changes with confirmed answers and the evidence behind each. Run any agent on them and count its misses:</p>
+        <p>The test set has 87 changes with confirmed answers and the evidence behind each. Run any agent on them, then count its misses with this command.</p>
         <pre><code>python3 score_false_passes.py predictions.json</code></pre>
       </div>
       <p>This is public open-source data, not a company under audit. The 17 come from 2 organizations, 12 from one project, and I searched projects known to auto-approve, so it says nothing about how common this is. Full details are in the <a class="inline" href="https://github.com/shivanij1203/approval-source-check">repo</a>.</p>
