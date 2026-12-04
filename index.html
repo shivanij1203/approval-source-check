@@ -93,7 +93,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--mute
 <main>
   <section aria-labelledby="claim">
     <h1 id="claim">The author added a label. Ten seconds later, someone else&rsquo;s account approved the change.</h1>
-    <p class="lede">Companies that test change approvals, like public companies under SOX, check that someone other than the author approved each change. This one passes that check. A script approved it under that account, started by the author&rsquo;s label.</p>
+    <p class="lede">Companies that test change approvals, like public companies under SOX, check that someone other than the author approved each change. This one passes that check. The approval came from a script running under a second account. The author&rsquo;s label set it off.</p>
 
     <figure>
       <a class="shot" href="img/a-approval.png"><img src="img/a-approval.png" width="414" height="348"
@@ -102,39 +102,39 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--mute
     </figure>
     <div class="links"><a class="go" href="https://github.com/pappcorn/universe/pull/106#pullrequestreview-5779725940">Open it on GitHub</a></div>
 
-    <button class="toggle" id="reveal" type="button" aria-expanded="false" aria-controls="before">Show what happened before</button>
-    <div id="before">
-      <div class="step pending" id="stepB">
+    <div class="step" id="stepB">
         <figure>
           <a class="shot" href="img/b-label-then-approval.png"><img src="img/b-label-then-approval.png" width="414" height="212" loading="lazy"
             alt="GitHub timeline on pull request 106. The author added the ready-to-merge label on Nov 5, 2026. Then another account approved these changes on Nov 5, 2026. Names are blurred."></a>
           <figcaption>The author added the ready-to-merge label at 04:06:14. The approval came at 04:06:24.</figcaption>
         </figure>
         <div class="links"><a class="go" href="https://github.com/pappcorn/universe/pull/106#event-35203012737">See the label event on GitHub</a></div>
-      </div>
-      <div class="step pending" id="stepC">
+    </div>
+
+    <button class="toggle" id="reveal" type="button" aria-expanded="false" aria-controls="stepC">Show the workflow that approved it</button>
+    <div class="step pending" id="stepC">
         <figure>
           <div class="scrollshot" tabindex="0" role="region" aria-label="Workflow screenshot; scroll sideways on small screens"><a class="shot" href="img/c-workflow.png"><img src="img/c-workflow.png" width="716" height="515" loading="lazy"
             alt="The project's approval workflow at the merge commit. Lines 107 to 111 start it when a label is added. Lines 133 to 135 run the approve job only for the ready-to-merge label. Lines 442 to 458 call createReview with event APPROVE, using a stored token shown as [person]_TOKEN. Names are blurred."></a></div>
           <figcaption>The project&rsquo;s workflow approves with a stored token as soon as that label is added.</figcaption>
         </figure>
         <div class="links">
-          <a class="go" href="https://github.com/pappcorn/universe/blob/639e7306e50e6a3d9422ed6d434f4bdf61d6b998/.github/workflows/cris-approve.yml#L107-L111">Trigger, lines 107&ndash;111</a>
-          <a class="go" href="https://github.com/pappcorn/universe/blob/639e7306e50e6a3d9422ed6d434f4bdf61d6b998/.github/workflows/cris-approve.yml#L133-L135">Label check, lines 133&ndash;135</a>
-          <a class="go" href="https://github.com/pappcorn/universe/blob/639e7306e50e6a3d9422ed6d434f4bdf61d6b998/.github/workflows/cris-approve.yml#L442-L458">Approve step, lines 442&ndash;458</a>
+          <a class="go" href="https://github.com/pappcorn/universe/blob/639e7306e50e6a3d9422ed6d434f4bdf61d6b998/.github/workflows/cris-approve.yml#L107-L111">Trigger, lines 107 to 111</a>
+          <a class="go" href="https://github.com/pappcorn/universe/blob/639e7306e50e6a3d9422ed6d434f4bdf61d6b998/.github/workflows/cris-approve.yml#L133-L135">Label check, lines 133 to 135</a>
+          <a class="go" href="https://github.com/pappcorn/universe/blob/639e7306e50e6a3d9422ed6d434f4bdf61d6b998/.github/workflows/cris-approve.yml#L442-L458">Approve step, lines 442 to 458</a>
         </div>
-      </div>
     </div>
   </section>
 
   <section aria-labelledby="found">
     <h2 id="found">What I found</h2>
     <p class="body">I searched GitHub for open-source projects whose workflows can approve a change when someone adds a label or a comment. In 25 of them I went through 5,997 changes merged over 90 days. I confirmed 17 like this, in 2 organizations. Each one was checked against the project&rsquo;s own workflow files. 16 of the 17 came within a minute of the author&rsquo;s label or comment.</p>
+    <p class="body">I picked projects known to auto-approve, so this shows the pattern exists, not how common it is.</p>
     <p class="body">Then I gave an AI agent only what an auditor would see. That means the approval and the change history, without the workflow files. The test set has 87 changes with known answers.</p>
     <ul class="groups">
       <li>17 author-triggered approvals. The AI agent flagged all 17.</li>
       <li>60 real human reviews, 40 ordinary ones and 20 fast ones that came soon after the author asked for review. The AI agent flagged none.</li>
-      <li>10 config changes that an organization&rsquo;s bot approves on purpose. The right call is missing evidence. The AI agent got 8. The other 2, cases <a class="inline" href="https://github.com/ministryofjustice/analytical-platform-airflow/pull/5535">066</a> and <a class="inline" href="https://github.com/ministryofjustice/analytical-platform-airflow/pull/5800">067</a>, are listed as disputed in the repo. Their approval says the author maintains the workflow being changed, so it is arguably the author&rsquo;s own approval.</li>
+      <li>10 config changes that an organization&rsquo;s bot approves on purpose. Here the right answer is neither pass nor fail. The evidence isn&rsquo;t there to decide, so an auditor would ask for more. The AI agent got 8. On <a class="inline" href="https://github.com/ministryofjustice/analytical-platform-airflow/pull/5535">066</a> and <a class="inline" href="https://github.com/ministryofjustice/analytical-platform-airflow/pull/5800">067</a> it said exception, in all 3 runs. Both are listed as disputed in the repo, because the approval says the author maintains the workflow being changed.</li>
     </ul>
     <p class="body">Simple rules missed some author-triggered approvals or flagged real reviewers.</p>
     <div class="tablewrap">
@@ -149,7 +149,8 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--mute
       </table>
     </div>
 
-    <p class="body">The wording rule flagged 3 real reviews, <a class="inline" href="https://github.com/ansys/pymapdl-mcp/pull/186">#186</a>, <a class="inline" href="https://github.com/ansys/pymapdl-mcp/pull/197">#197</a> and <a class="inline" href="https://github.com/ansys/pymapdl/pull/4853">#4853</a>, because each reviewer thanked the author by handle. The AI agent called all 3 a pass.</p>
+    <p class="body">The wording rule also catches all 17, because these approvals tend to say what they are. It flagged 3 real reviews, <a class="inline" href="https://github.com/ansys/pymapdl-mcp/pull/186">#186</a>, <a class="inline" href="https://github.com/ansys/pymapdl-mcp/pull/197">#197</a> and <a class="inline" href="https://github.com/ansys/pymapdl/pull/4853">#4853</a>, because each reviewer thanked the author by handle. The AI agent called all 3 a pass. With the approval&rsquo;s wording removed, the AI agent still flagged all 17 and called all 40 ordinary reviews a pass.</p>
+    <p class="body">The AI agent&rsquo;s prompt was frozen with the main cases before the first run, in a private repo. <a class="inline" href="https://github.com/shivanij1203/approval-source-check/blob/main/FREEZE.md">FREEZE.md</a> lists what can be checked from here.</p>
     <p class="body">The <a class="inline" href="https://petual.com/resources/build-or-buy-ai-strategy">build-or-buy guide</a> on Petual&rsquo;s site suggests measuring the false-pass rate with test sets seeded with known exceptions. This is one for change approvals.</p>
 
     <button class="toggle" id="more" type="button" aria-expanded="false" aria-controls="details">Details for engineers</button>
@@ -200,27 +201,17 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--mute
 (function () {
   "use strict";
   document.documentElement.classList.add("js");
-  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   function show(el) { el.classList.remove("pending"); el.classList.add("in"); }
 
-  /* reveal the label event, then the workflow */
-  var reveal = document.getElementById("reveal");
-  reveal.addEventListener("click", function () {
-    reveal.setAttribute("aria-expanded", "true");
-    reveal.hidden = true;
-    var b = document.getElementById("stepB"), c = document.getElementById("stepC");
-    show(b);
-    setTimeout(function () { show(c); }, reduce ? 0 : 700);
-    b.querySelector("a").focus({ preventScroll: true });
-  });
-
-  /* details for engineers: closed by default, opens and closes */
-  var more = document.getElementById("more"), details = document.getElementById("details");
-  more.addEventListener("click", function () {
-    var open = more.getAttribute("aria-expanded") === "true";
-    more.setAttribute("aria-expanded", String(!open));
-    if (open) { details.classList.add("pending"); details.classList.remove("in"); } else { show(details); }
-  });
+  function toggle(button, panel) {
+    button.addEventListener("click", function () {
+      var open = button.getAttribute("aria-expanded") === "true";
+      button.setAttribute("aria-expanded", String(!open));
+      if (open) { panel.classList.add("pending"); panel.classList.remove("in"); } else { show(panel); }
+    });
+  }
+  toggle(document.getElementById("reveal"), document.getElementById("stepC"));
+  toggle(document.getElementById("more"), document.getElementById("details"));
 })();
 </script>
 </body>

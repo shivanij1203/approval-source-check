@@ -82,9 +82,21 @@ def check_links(page: str, results: list[dict]) -> None:
         raise SystemExit("the page says the AI agent passed every review the wording rule flagged")
     if [r["case_id"] for r in disputed] != ["case-066", "case-067"]:
         raise SystemExit(f"the page names cases 066 and 067 as disputed, the data has {[r['case_id'] for r in disputed]}")
+    if any(runs(r) != ["Exception"] * 3 for r in disputed):
+        raise SystemExit("the page says the AI agent called cases 066 and 067 an exception in all 3 runs")
+    check_no_text_run(results)
     missing = [r["pr_url"] for r in flagged + disputed if f'href="{r["pr_url"]}"' not in page]
     if missing:
         raise SystemExit(f"index.html does not link these PRs its text names: {missing}")
+
+
+def check_no_text_run(results: list[dict]) -> None:
+    """The page says the run without the approval's wording flagged all 17 and passed all 40 ordinary reviews."""
+    calls = lambda r: [r[f"agent_no_review_text_call_run{n}"] for n in (1, 2, 3)]
+    for prefix, want, count in (("E", "Exception", STATED["author_triggered"]), ("P", "Pass", STATED["ordinary_reviews"])):
+        rows = [r for r in results if r["group"].startswith(prefix)]
+        if len(rows) != count or any(calls(r) != [want] * 3 for r in rows):
+            raise SystemExit(f"the run without the approval's wording no longer gives {want} on all {count} {prefix} cases")
 
 
 def put(page: str, tbody_id: str, body: str) -> str:
