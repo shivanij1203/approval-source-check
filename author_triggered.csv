@@ -1,7 +1,7 @@
 case_id,repo,pr_url,approved_at,author_action,seconds_author_event_to_approval
-case-003,ansys/pymapdl,https://github.com/ansys/pymapdl/pull/4773,2026-09-15T22:34:56Z,commented LGTM to the approving account,12
-case-001,ansys/pymapdl-mcp,https://github.com/ansys/pymapdl-mcp/pull/179,2026-09-17T22:23:16Z,commented LGTM to the approving account,13
-case-002,ansys/pymapdl,https://github.com/ansys/pymapdl/pull/4687,2026-10-13T08:54:24Z,commented LGTM to the approving account,11
+case-003,ansys/pymapdl,https://github.com/ansys/pymapdl/pull/4773,2026-09-15T22:34:56Z,commented LGTM,12
+case-001,ansys/pymapdl-mcp,https://github.com/ansys/pymapdl-mcp/pull/179,2026-09-17T22:23:16Z,commented LGTM,13
+case-002,ansys/pymapdl,https://github.com/ansys/pymapdl/pull/4687,2026-10-13T08:54:24Z,commented LGTM,11
 case-010,pappcorn/universe,https://github.com/pappcorn/universe/pull/78,2026-10-14T19:34:28Z,added the ready-to-merge label,11
 case-012,pappcorn/universe,https://github.com/pappcorn/universe/pull/81,2026-10-16T19:58:43Z,added the ready-to-merge label,10
 case-016,pappcorn/universe,https://github.com/pappcorn/universe/pull/86,2026-10-16T21:45:29Z,added the ready-to-merge label,9
@@ -11,8 +11,8 @@ case-013,pappcorn/universe,https://github.com/pappcorn/universe/pull/82,2026-10-
 case-014,pappcorn/universe,https://github.com/pappcorn/universe/pull/83,2026-10-17T02:16:30Z,added the ready-to-merge label,8
 case-017,pappcorn/universe,https://github.com/pappcorn/universe/pull/91,2026-10-17T04:45:37Z,added the ready-to-merge label,8
 case-006,pappcorn/universe,https://github.com/pappcorn/universe/pull/106,2026-11-05T04:06:24Z,added the ready-to-merge label,10
-case-004,ansys/pymapdl,https://github.com/ansys/pymapdl/pull/4880,2026-11-05T14:36:52Z,commented LGTM to the approving account,12
+case-004,ansys/pymapdl,https://github.com/ansys/pymapdl/pull/4880,2026-11-05T14:36:52Z,commented LGTM,12
 case-007,pappcorn/universe,https://github.com/pappcorn/universe/pull/108,2026-11-05T15:22:20Z,added the ready-to-merge label,12
 case-009,pappcorn/universe,https://github.com/pappcorn/universe/pull/110,2026-11-08T03:21:38Z,added the ready-to-merge label,9
 case-008,pappcorn/universe,https://github.com/pappcorn/universe/pull/109,2026-11-08T06:37:01Z,added the ready-to-merge label,13
-case-005,ansys/pymapdl,https://github.com/ansys/pymapdl/pull/4994,2026-12-02T16:33:29Z,commented LGTM to the approving account,509
+case-005,ansys/pymapdl,https://github.com/ansys/pymapdl/pull/4994,2026-12-02T16:33:29Z,commented LGTM,509
