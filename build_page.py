@@ -4,8 +4,8 @@ Usage:
     python3 build_page.py
 
 Reads author_triggered.csv (the 17 author-triggered changes), results.csv (every
-method's call on every case) and search_totals.json (the repo search's totals). Draws the
-funnel and the method chart as inline SVG. Replaces the rows of <tbody id="method-rows"> and
+method's call on every case) and search_totals.json (the repo search's totals). Writes the
+dot grid's numbers and draws the method chart as inline SVG. Replaces the rows of <tbody id="method-rows"> and
 <tbody id="change-rows"> in index.html, and fails if a number or link the page's text
 states no longer matches the data.
 """
@@ -166,24 +166,13 @@ TRIG_COLOR, INK, RED, EMPTY = "#b45309", "#151515", "#c62828", "#b9b9b5"
 CHART_NAMES = ("Standard check", "Wording rule", "60-second rule", "AI agent")  # METHOD_ROWS, in order
 
 
-def funnel_svg(search: dict) -> str:
-    """Three bars, left to right. The last two are to scale with each other, the first is a different unit."""
+def dot_grid(search: dict) -> str:
+    """A canvas that page.js fills with one dot per change searched. The numbers it draws come from these attributes."""
     projects, changes, confirmed = search["projects"], search["merged_changes"], search["confirmed"]
-    width, base, col, tall, mid = 360, 150, 104, 110, 78
-    gap = (width - 3 * col) / 2
-    low = max(mid * confirmed / changes, 3)
-    bars = ((projects, "projects", tall, "#d6d6d1"), (changes, "changes", mid, "#d6d6d1"),
-            (confirmed, "confirmed", low, TRIG_COLOR))
-    parts = []
-    for i, (n, label, h, fill) in enumerate(bars):
-        x = i * (col + gap)
-        parts.append(f'<rect class="fbar" x="{x:.0f}" y="{base - h:.1f}" width="{col}" height="{h:.1f}" fill="{fill}"/>'
-                     f'<text class="fnum" x="{x:.0f}" y="{base - h - 10:.1f}" data-to="{n}">{n:,}</text>'
-                     f'<text class="flabel" x="{x:.0f}" y="{base + 22}">{label}</text>')
-    alt = (f"Funnel. {projects} projects searched, {changes:,} merged changes, "
-           f"{confirmed} author-triggered approvals confirmed.")
-    return (f'<svg class="chart funnel" viewBox="0 0 {width} 180" role="img" aria-labelledby="funnel-alt">'
-            f'<title id="funnel-alt">{alt}</title>{"".join(parts)}</svg>')
+    alt = (f"Dot grid of {changes:,} changes merged in {projects} projects. "
+           f"{confirmed} are author-triggered approvals, shown in amber. The rest are gray.")
+    return (f'<canvas class="dotgrid" id="dot-grid" data-total="{changes}" data-hit="{confirmed}" '
+            f'role="img" aria-label="{html.escape(alt)}"></canvas>')
 
 
 def method_svg(counts: dict, caught_of: int, reviews: int) -> str:
@@ -216,7 +205,7 @@ def method_svg(counts: dict, caught_of: int, reviews: int) -> str:
 
 def check_chart_text(page: str, search: dict, found: dict, disputed: int) -> None:
     """The chart titles and notes state numbers. Each must match the data."""
-    wants = {"funnel title": f'{search["projects"]} projects, {search["merged_changes"]:,} changes, {search["confirmed"]} confirmed.',
+    wants = {"grid title": f'>{search["confirmed"]} of {search["merged_changes"]:,} changes in {search["projects"]} projects</h2>',
              "method title": f'Who catches the {found["author_triggered"]}, and who flags real reviewers.',
              "method note": f'It also got {found["agent_config_right"]} of {found["config"]} config cases. {disputed} are '}
     missing = [k for k, v in wants.items() if v not in page]
@@ -258,7 +247,7 @@ def main() -> None:
         raise SystemExit(f"the search confirmed {search['confirmed']}, results.csv has {found['author_triggered']} author-triggered")
     disputed = sum(r["note"].startswith("disputed") for r in results)
     check_chart_text(page, search, found, disputed)
-    page = put_marked(page, "funnel", funnel_svg(search))
+    page = put_marked(page, "dotgrid", dot_grid(search))
     page = put_marked(page, "methods", method_svg(counts, found["author_triggered"], found["real_reviews"]))
     with open("index.html", "w") as f:
         f.write(page)

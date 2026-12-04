@@ -5,8 +5,7 @@
   var API = "https://api.github.com";
   var NEEDED = 8;
   var KEEP_MS = 60 * 60 * 1000;
-  var REAL_TIME_MAX = 15;
-  var SHORT_COUNT_MS = 1400;
+  var COUNT_MS = 1500;
   var STEP_MS = 500;
   var CHECK_PATH = "<svg class=\"mark\" viewBox=\"0 0 20 20\" aria-hidden=\"true\"><path d=\"M5.5 10.5l3 3 6-7\" fill=\"none\" stroke=\"#151515\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>";
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -228,7 +227,7 @@
     try { localStorage.setItem(key, JSON.stringify({ at: Date.now(), html: html })); } catch (e) { /* storage full or off */ }
   }
 
-  /* Shows the timeline rows one after another. The seconds count at the real pace when the gap is short. */
+  /* Shows the timeline rows one after another. Every gap counts up in about 1.5 seconds. */
   function play(mine) {
     var rows = result.querySelectorAll(".tl > li");
     if (!rows.length || matchMedia("(prefers-reduced-motion: reduce)").matches) { result.setAttribute("data-played", "true"); return; }
@@ -246,13 +245,12 @@
       setTimeout(next, el.classList.contains("verdict") ? STEP_MS / 2 : STEP_MS);
     }
     function count(node, done) {
-      var to = Number(node.getAttribute("data-to")), real = to <= REAL_TIME_MAX;
-      var ms = real ? to * 1000 : SHORT_COUNT_MS, start = performance.now();
+      var to = Number(node.getAttribute("data-to")), start = performance.now();
       node.textContent = "0";
       function tick(now) {
         if (!live()) return;
-        var share = Math.min((now - start) / ms, 1);
-        var shown = real ? Math.floor(share * to) : Math.round(to * (1 - Math.pow(1 - share, 3)));
+        var share = Math.min((now - start) / COUNT_MS, 1);
+        var shown = Math.round(to * (1 - Math.pow(1 - share, 3)));
         node.textContent = shown.toLocaleString("en-US");
         if (share < 1) requestAnimationFrame(tick); else { node.textContent = to.toLocaleString("en-US"); setTimeout(done, STEP_MS / 2); }
       }
