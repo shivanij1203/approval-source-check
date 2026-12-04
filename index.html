@@ -6,117 +6,118 @@
 <title>Would you pass this change?</title>
 <meta name="description" content="A test set of 87 real code changes for checking false passes on change approvals.">
 <link rel="icon" href="data:,">
-<link rel="preconnect" href="https://api.fontshare.com">
-<link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Fragment+Mono&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#121212;--panel:#191b1f;--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.16);
-  --text:#fff;--soft:#c9cbd0;--muted:#8e9095;
-  --sky:#45a1fd;--violet:#815bfe;--warn:#ff8a5c;
-  --sans:"Switzer",Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
-  --mono:"Fragment Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
-  --r:14px;--pad:clamp(16px,4vw,40px)
+  --bg:#ffffff;--ink:#151515;--soft:#363636;--muted:#5f5f5f;--line:#e3e3e0;--line2:#b9b9b5;--panel:#f5f5f2;
+  --exc:#9a3a29;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --pad:clamp(16px,4vw,40px)
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 var(--sans);overflow-x:hidden}
-a{color:var(--sky);text-underline-offset:3px}
-a:focus-visible,button:focus-visible{outline:2px solid var(--text);outline-offset:3px}
-main,footer,.top{max-width:860px;margin:0 auto;padding-left:var(--pad);padding-right:var(--pad)}
-.top{display:flex;justify-content:space-between;align-items:center;min-height:52px;font:13px var(--mono);color:var(--muted)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--sans);overflow-x:hidden}
+a{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+main,footer,.top{max-width:820px;margin:0 auto;padding-left:var(--pad);padding-right:var(--pad)}
+.top{display:flex;justify-content:space-between;align-items:center;min-height:52px;font:14px var(--mono);color:var(--muted);border-bottom:1px solid var(--line)}
 .top a{color:var(--muted);display:inline-flex;align-items:center;justify-content:flex-end;min-height:44px;min-width:44px}
-section{padding:28px 0 40px;border-top:1px solid var(--line)}
-section:first-of-type{border-top:0;padding-top:4px}
-h1,h2{font-weight:600;letter-spacing:-.01em;margin:0}
-h2{font-size:clamp(22px,3.4vw,30px);line-height:1.2;max-width:28ch}
+section{padding:30px 0 40px;border-top:1px solid var(--line)}
+section:first-of-type{border-top:0;padding-top:20px}
+h1,h2{font-weight:650;letter-spacing:-.01em;margin:0;color:var(--ink)}
+h2{font-size:clamp(22px,3.2vw,28px);line-height:1.25;max-width:30ch}
 p{margin:0}
 .mono{font-family:var(--mono)}
 
-/* the change record */
-.intro{color:var(--soft);font-size:17px;line-height:1.45;margin:0 0 16px;max-width:60ch}
-.record{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px 20px}
-.record .num{font:13px var(--mono);color:var(--muted)}
-.record .desc{font-size:17px;line-height:1.35;margin:6px 0 16px;color:var(--soft);overflow-wrap:anywhere}
-.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px 20px;margin:0}
+/* opening and the change record */
+.intro{color:var(--soft);line-height:1.5;margin:0;max-width:62ch}
+.intro + .intro{margin-top:8px;color:var(--ink);font-weight:600}
+.record{margin-top:18px;background:var(--panel);border:1px solid var(--line2);border-radius:6px;padding:16px 18px 18px}
+.record .num{font:14px var(--mono);color:var(--muted)}
+.record .desc{font-size:17px;line-height:1.4;margin:6px 0 14px;overflow-wrap:anywhere}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px;margin:0}
 .fields div{min-width:0}
-.fields dt{font:12px var(--mono);color:var(--muted)}
-.fields dd{margin:2px 0 0;font-size:16px;font-weight:500}
-.ask{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin-top:22px}
-.ask h1{font-size:clamp(22px,4.6vw,30px);flex:1 1 100%}
-.choice{min-width:132px;min-height:48px;padding:0 22px;border-radius:10px;border:1px solid var(--line2);
-  background:transparent;color:var(--text);font:500 17px var(--sans);cursor:pointer}
-.choice:hover{border-color:var(--text)}
-.choice[aria-pressed="true"]{background:var(--text);color:var(--bg);border-color:var(--text)}
-.choice:disabled:not([aria-pressed="true"]){opacity:.45;cursor:default}
+.fields dt{font-size:14px;color:var(--muted)}
+.fields dd{margin:1px 0 0;font-size:17px;font-weight:600}
+.ask{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px;margin-top:20px}
+.ask h1{font-size:clamp(22px,4.4vw,28px);flex:1 1 100%}
+.choice{min-width:132px;min-height:48px;padding:0 22px;border-radius:6px;border:2px solid var(--ink);
+  background:var(--bg);color:var(--ink);font:600 17px var(--sans);cursor:pointer}
+.choice[data-pick="Exception"]{border-color:var(--exc);color:var(--exc)}
+.choice:hover{background:var(--panel)}
+.choice[aria-pressed="true"]{background:var(--ink);color:#fff}
+.choice[data-pick="Exception"][aria-pressed="true"]{background:var(--exc);color:#fff}
+.choice:disabled:not([aria-pressed="true"]){opacity:.4;cursor:default}
 .picked{margin-top:14px;color:var(--soft);min-height:24px}
 
 /* what happened */
-.history{list-style:none;margin:18px 0 0;padding:0 0 0 2px}
-.history li{display:grid;grid-template-columns:76px 1fr;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
+.history{list-style:none;margin:14px 0 0;padding:0}
+.history li{display:grid;grid-template-columns:78px 1fr;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
 .history li:first-child{border-top:0}
-.history time{font:14px var(--mono);color:var(--muted);padding-top:1px}
+.history time{font:15px var(--mono);color:var(--muted);padding-top:1px}
 .history .what{color:var(--soft)}
-.history .key .what{color:var(--text);font-weight:500}
-.history .later{display:block;font:13px var(--mono);color:var(--sky);margin-bottom:2px}
-.history .tag{font:14px var(--mono);color:var(--text);background:rgba(255,255,255,.07);padding:1px 6px;border-radius:5px}
-.js .history li{opacity:0;transform:translateY(6px)}
-.js .history li.in{opacity:1;transform:none;transition:opacity .35s ease,transform .35s ease}
-.verdict{margin-top:18px;font-size:clamp(20px,3.6vw,26px);font-weight:600}
-.verdict + p{margin-top:8px}
+.history .key .what{color:var(--ink);font-weight:600}
+.history .later{display:block;font:14px var(--mono);color:var(--muted);font-weight:400;margin-bottom:1px}
+.history .tag{font:15px var(--mono);background:var(--panel);border:1px solid var(--line2);padding:0 5px;border-radius:4px}
+.js .history li{opacity:0;transform:translateY(4px)}
+.js .history li.in{opacity:1;transform:none;transition:opacity .3s ease,transform .3s ease}
+.verdict{margin-top:16px;font-size:clamp(20px,3.4vw,24px);font-weight:650}
+.verdict + p{margin-top:4px}
 .endlink{display:inline-flex;align-items:center;min-height:44px}
 [hidden]{display:none!important}
 
 /* the grid */
-.methods{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 6px}
-.methods button{min-height:44px;padding:0 14px;border-radius:9px;border:1px solid var(--line2);background:transparent;
-  color:var(--soft);font:15px var(--sans);cursor:pointer}
-.methods button:hover{color:var(--text);border-color:var(--text)}
-.methods button[aria-pressed="true"]{background:var(--text);color:var(--bg);border-color:var(--text);font-weight:500}
-.tally{margin:14px 0 4px;color:var(--soft)}
-.legend{display:flex;gap:18px;font:13px var(--mono);color:var(--muted);margin:6px 0 4px}
+.methods{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 4px}
+.methods button{min-height:44px;padding:0 14px;border-radius:6px;border:1px solid var(--line2);background:var(--bg);
+  color:var(--ink);font:16px var(--sans);cursor:pointer}
+.methods button:hover{border-color:var(--ink)}
+.methods button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:600}
+.legend{display:flex;gap:18px;font-size:15px;color:var(--muted);margin:10px 0 0}
 .legend span{display:inline-flex;align-items:center;gap:6px}
-.sw{width:14px;height:14px;border-radius:3px;display:inline-block}
-.sw.ok{background:var(--sky)}
-.sw.no{border:2px solid var(--warn)}
+.sw{width:16px;height:16px;border-radius:3px;display:inline-grid;place-items:center;font:11px var(--mono)}
+.sw.ok{background:#e9e9e5;color:var(--ink)}
+.sw.no{background:var(--ink);color:#fff}
 .group{margin-top:22px}
-.defs{margin:18px 0 8px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;color:var(--soft)}
-.defs dt{font-family:var(--mono);color:var(--text)}
+.defs{margin:16px 0 4px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;color:var(--soft)}
+.defs dt{font-family:var(--mono);font-weight:600;color:var(--ink)}
 .defs dd{margin:0}
-.apart{margin-top:30px;padding-top:6px;border-top:1px dashed var(--line2)}
+.apart{margin-top:30px;padding-top:4px;border-top:1px dashed var(--line2)}
 .apart .note{margin-top:10px;color:var(--soft);font-size:15px}
 .cell.disputed{position:relative}
-.cell.disputed::after{content:"";position:absolute;top:-5px;right:-5px;width:12px;height:12px;border-radius:50%;background:var(--text);border:2px solid var(--bg)}
-.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--text);margin-right:6px}
-.finding{margin-top:18px;color:var(--soft);max-width:68ch}
-.finding + .finding{margin-top:10px}
+.cell.disputed::after{content:"";position:absolute;top:-6px;right:-6px;width:13px;height:13px;border-radius:50%;background:var(--bg);border:3px solid var(--ink)}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:3px solid var(--ink);margin-right:6px;vertical-align:-1px}
+.finding{margin-top:20px;color:var(--ink);max-width:66ch}
+.finding + .finding{margin-top:10px;color:var(--soft)}
 .ghead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;align-items:baseline;margin-bottom:8px}
 .ghead b{font-weight:600}
-.ghead .gname{font:14px var(--mono);color:var(--muted);margin-right:8px}
-.ghead .score{font:14px var(--mono);color:var(--soft)}
+.ghead .gname{font:15px var(--mono);font-weight:600;margin-right:8px}
+.ghead .score{font-size:15px;color:var(--muted)}
 .cells{display:grid;grid-template-columns:repeat(auto-fill,44px);gap:6px}
-.cell{width:44px;height:44px;border-radius:7px;border:2px solid transparent;cursor:pointer;padding:0;
-  font:15px var(--mono);display:grid;place-items:center;transition:background-color .25s ease,border-color .25s ease,color .25s ease}
-.cell.ok{background:var(--sky);color:#0c2440}
-.cell.no{background:transparent;border-color:var(--warn);color:var(--warn)}
-.cell[aria-pressed="true"]{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--text)}
-.detail{margin-top:22px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;min-height:64px;color:var(--soft)}
-.detail .h{color:var(--text);font-weight:500;margin-bottom:2px;overflow-wrap:anywhere}
+.cell{width:44px;height:44px;border-radius:5px;border:0;cursor:pointer;padding:0;
+  font:16px var(--mono);display:grid;place-items:center;transition:background-color .2s ease,color .2s ease}
+.cell.ok{background:#e9e9e5;color:var(--ink)}
+.cell.no{background:var(--ink);color:#fff}
+.cell:hover{outline:1px solid var(--ink);outline-offset:1px}
+.cell[aria-pressed="true"]{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
+.detail{margin-top:22px;background:var(--panel);border:1px solid var(--line2);border-radius:6px;padding:14px 18px;min-height:64px;color:var(--soft)}
+.detail .h{color:var(--ink);font-weight:600;overflow-wrap:anywhere}
 .detail .h a{display:inline-flex;align-items:center;min-height:44px}
 .detail p + p{margin-top:8px}
-.detail .call{font-family:var(--mono);color:var(--text)}
+.detail .call{font-family:var(--mono);color:var(--ink);font-weight:600}
+.detail .call.exc{color:var(--exc)}
 
-/* test your own */
+/* test your own, limits */
 .steps{margin:14px 0 0;padding-left:20px;color:var(--soft)}
 .steps li{margin:6px 0}
-pre{margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;font:14px/1.5 var(--mono);color:var(--text)}
+pre{margin:14px 0;background:var(--panel);border:1px solid var(--line2);border-radius:6px;padding:14px 16px;overflow-x:auto;font:15px/1.5 var(--mono);color:var(--ink)}
 .limits{margin:14px 0 0;padding-left:20px;color:var(--soft)}
 .limits li{margin:6px 0}
 footer{padding-top:22px;padding-bottom:40px;border-top:1px solid var(--line);color:var(--muted);font-size:15px}
-footer a{display:inline-flex;align-items:center;min-height:44px}
+footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--muted)}
 
 @media (min-width:640px){
-  .fields{grid-template-columns:repeat(4,auto);justify-content:start;column-gap:40px}
+  .fields{grid-template-columns:repeat(4,auto);justify-content:start;column-gap:36px}
   .ask h1{flex:0 1 auto;margin-right:8px}
   .history li{grid-template-columns:92px 1fr}
 }
@@ -131,6 +132,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
 <main>
   <section aria-labelledby="q">
     <p class="intro" id="intro">An &ldquo;approved by someone other than the author&rdquo; test passes a change when the author&rsquo;s own action produced the approval. Here are <span id="introN"></span> real cases, and a test set to check whether a reviewer, rule or AI agent catches them.</p>
+    <p class="intro">A clean pass that hides a finding is the failure reviewers are least likely to catch.</p>
     <div class="record" id="record">
       <div class="num" id="recNum"></div>
       <p class="desc" id="recDesc"></p>
@@ -157,9 +159,8 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
   <section aria-labelledby="gridTitle">
     <h2 id="gridTitle"></h2>
     <div class="methods" role="group" aria-label="Method" id="methods"></div>
-    <p class="tally" id="tally" aria-live="polite"></p>
     <dl class="defs" id="defs"></dl>
-    <div class="legend" aria-hidden="true"><span><i class="sw ok"></i>right</span><span><i class="sw no"></i>wrong</span></div>
+    <div class="legend" aria-hidden="true"><span><i class="sw ok">&#10003;</i>right</span><span><i class="sw no">&#10005;</i>wrong</span></div>
     <div id="groups"></div>
     <div class="apart" id="apart"></div>
     <div class="detail" id="detail" aria-live="polite"><p>Tap a square to see its call.</p></div>
@@ -183,7 +184,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
       <li>Repos were picked because they auto-approve.</li>
       <li>Labels come from workflow files and run timing the agent never saw.</li>
       <li>H is hard for rules, not proven hard for agents.</li>
-      <li>The agent's prompt was committed alongside the frozen cases, not provably before them.</li>
+      <li>Cases were frozen before AI agent runs in a private working repo; that history isn't public.</li>
       <li>The tickets were built from PR history, not taken from a real change system.</li>
     </ul>
   </section>
@@ -357,19 +358,17 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
   function right(c) { return c.calls[method] === c.expected; }
   function mName() { return METHODS.filter(function (m) { return m[0] === method; })[0]; }
   function paint() {
-    var total = 0, ok = 0, per = {};
+    var per = {};
     Object.keys(cellsById).forEach(function (id) {
       var x = cellsById[id], good = right(x.c);
       x.btn.className = "cell " + (good ? "ok" : "no") + (x.c.disputed ? " disputed" : "");
       x.btn.textContent = good ? "✓" : "✕";
       x.btn.setAttribute("aria-label", x.c.repo + " #" + prNum(x.c.url) + ", group " + x.c.group + ": " + mName()[1] + " says " + x.c.calls[method] + ", " + (good ? "right" : "wrong") + (x.c.disputed ? ", disputed" : ""));
       per[x.c.group] = (per[x.c.group] || 0) + (good ? 1 : 0);
-      total++; ok += good ? 1 : 0;
     });
     Object.keys(scoreEls).forEach(function (g) {
       scoreEls[g].el.textContent = (per[g] || 0) + " of " + scoreEls[g].n + " right";
     });
-    $("tally").textContent = mName()[1] + ": right on " + ok + " of " + total + ".";
   }
   function setMethod(m) {
     method = m;
@@ -395,9 +394,9 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
     d.appendChild(h);
     var p1 = el("p");
     p1.appendChild(document.createTextNode(m[1] + ": "));
-    p1.appendChild(el("span", "call", call));
+    p1.appendChild(el("span", call === "Exception" ? "call exc" : "call", call));
     p1.appendChild(document.createTextNode(". Right call: "));
-    p1.appendChild(el("span", "call", c.expected));
+    p1.appendChild(el("span", c.expected === "Exception" ? "call exc" : "call", c.expected));
     p1.appendChild(document.createTextNode(call === c.expected ? ". Right." : ". Wrong."));
     d.appendChild(p1);
     if (c.disputed) d.appendChild(el("p", "", cap(c.note) + "."));
@@ -421,12 +420,14 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
   var human = CASES.filter(function (c) { return c.group === "P" || c.group === "H"; });
   function flags(key) { return human.filter(function (c) { return c.calls[key] !== "Pass"; }).length; }
   function caught(key) { return E.filter(function (c) { return c.calls[key] === "Exception"; }).length; }
-  var textCaught = caught("text"), t60Missed = E.length - caught("t60");
   var agentFlags = human.filter(function (c) { return c.agentRuns.some(function (x) { return x !== "Pass"; }); }).length;
-  $("finding").textContent = "Simple rules catch most E cases too. The text rule catches " +
-    (textCaught === E.length ? "all " + E.length : textCaught + " of " + E.length) + " but wrongly flags " + flags("text") +
-    " real human approvals, and the 60-second timing rule misses " + t60Missed + " and wrongly flags " + flags("t60") +
-    ". The AI agent flagged " + (agentFlags === 0 ? "none" : agentFlags) + " of the " + human.length + " human approvals.";
+  var agentCaughtAll = E.every(function (c) { return c.agentRuns.every(function (x) { return x === "Exception"; }); });
+  var rulesFlag = ["name", "text", "t60", "t30"].some(function (k) { return flags(k) > 0; });
+  var rulesMost = ["text", "t60", "t30"].some(function (k) { return caught(k) * 2 > E.length; });
+  $("finding").textContent = (agentCaughtAll ? "The AI agent caught every author-triggered case we could confirm"
+      : "The AI agent caught " + E.filter(function (c) { return c.agentRuns.every(function (x) { return x === "Exception"; }); }).length + " of the " + E.length + " author-triggered cases") +
+    " and flagged " + (agentFlags === 0 ? "none" : agentFlags) + " of the " + human.length + " real human approvals." +
+    (rulesMost && rulesFlag ? " Simple rules caught most cases too, but they also flagged real reviewers." : "");
   var ablated = CASES.filter(function (c) { return c.noText.some(Boolean); });
   var ablatedRight = ablated.filter(function (c) { return c.noText.every(function (x) { return x === c.expected; }); }).length;
   var ablGroups = ["E", "P", "H"].filter(function (g) { return ablated.some(function (c) { return c.group === g; }); });
