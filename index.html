@@ -12,7 +12,8 @@
   --bg:#ffffff;--ink:#151515;--soft:#363636;--muted:#5f5f5f;--line:#e3e3e0;--line2:#b9b9b5;--panel:#f5f5f2;
   --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  --pad:clamp(16px,4vw,40px)
+  --pad:clamp(16px,4vw,40px);
+  --trig:#b45309;--trig-tint:#fdf1e3;--trig-line:#e0b183;--review:#2b5c9e;--review-tint:#edf3fa;--review-line:#a7c0df;--red:#c62828
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -55,6 +56,12 @@ figcaption{margin-top:8px;color:var(--soft);font-size:16px;max-width:64ch}
 .tl .what{display:block;font-weight:600}
 .tl .when{display:block;color:var(--muted);font-size:15px;font-variant-numeric:tabular-nums}
 .tl .gap{padding:10px 0;color:var(--soft)}
+.tl li.ok::before{display:none}
+.tl .mark{position:absolute;left:-33px;top:6px;width:20px;height:20px;border-radius:50%;background:var(--bg);border:2px solid var(--ink)}
+.tl .ok .what{font-weight:500}
+.vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.js .result .step{transition:opacity .4s ease,transform .4s ease}
+.js .result .wait{opacity:0;transform:translateY(6px)}
 .secs{font-size:clamp(40px,8vw,56px);line-height:1;font-weight:650;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .about{display:block;font-size:15px;color:var(--muted);margin-top:4px}
 .verdict{margin-top:16px;font-size:clamp(19px,2.6vw,22px);line-height:1.35;font-weight:650;max-width:40ch}
@@ -73,24 +80,41 @@ h2.how{margin-top:24px;font-size:18px}
 .askrow input:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
 .askrow button,.examples button{min-height:48px;border-radius:6px;font:600 16px var(--sans);cursor:pointer}
 .askrow button{padding:0 20px;border:2px solid var(--ink);background:var(--ink);color:#fff}
-.try{margin-top:16px;color:var(--soft);font-size:16px;max-width:62ch}
+.keys{margin-top:18px;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px;color:var(--soft)}
+.key{display:inline-flex;align-items:center;gap:7px}
+.key::before{content:"";width:12px;height:12px;border-radius:2px;border:2px solid var(--trig);background:var(--trig)}
+.key.review::before{border-color:var(--review);background:var(--review-tint)}
 .examples{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .examples button{padding:0 14px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);font-weight:500}
-.examples button:hover,.toggle:hover{background:var(--panel)}
+.examples button.trig{background:var(--trig-tint);border-color:var(--trig-line);box-shadow:inset 3px 0 0 var(--trig)}
+.examples button.review{background:var(--review-tint);border-color:var(--review-line);box-shadow:inset 3px 0 0 var(--review)}
+.examples button:hover{filter:brightness(.97)}
+.toggle:hover{background:var(--panel)}
 .stripfig{margin:0}
 .srow + .srow{margin-top:14px}
 .sname{font-size:15px;color:var(--soft)}
 .track{position:relative;margin:4px 7px 0;border-bottom:1px solid var(--line)}
-.dot{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid var(--ink);background:var(--ink)}
-.dot.review{background:var(--bg)}
+.dot{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid var(--trig);background:var(--trig)}
+.dot.review{border-color:var(--review);background:var(--review-tint)}
 .dot:hover,.dot:focus-visible,.dot.on{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink);z-index:1}
 .dot:focus-visible{outline:none}
 .axis{position:relative;height:22px;margin:6px 7px 0;font-size:13px;color:var(--muted)}
 .tick{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
 .tick:first-child{transform:none}
 .tick:last-child{transform:translateX(-100%)}
-.readout{margin-top:12px;min-height:3.1em;font-size:16px;max-width:62ch}
+.readout{margin-top:8px;min-height:3.1em;font-size:16px;max-width:62ch}
 .stripfig figcaption{margin-top:4px}
+.chartfig{margin:0}
+.ctitle{font-size:clamp(19px,2.6vw,22px);line-height:1.35;max-width:40ch}
+.chartbox{margin-top:14px}
+.chart{display:block;width:100%;max-width:480px;height:auto;overflow:visible;font-family:var(--sans)}
+.chart text{fill:var(--ink)}
+.fnum{font-size:26px;font-weight:650;font-variant-numeric:tabular-nums}
+.flabel{font-size:14px;fill:#5f5f5f!important}
+.mname,.mcount{font-size:13px;font-variant-numeric:tabular-nums}
+.fbar{transform-box:fill-box;transform-origin:50% 100%;transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+.js .funnel.wait .fbar{transform:scaleY(0)}
+.cnote{margin-top:10px;color:var(--muted);font-size:15px;max-width:60ch}
 .js .pending{display:none}
 .js .in{animation:show .35s ease both}
 @keyframes show{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -127,10 +151,14 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--mute
   table{font-size:14px}
   th,td{padding-right:8px}
   .repo-org{display:block;font-size:13px;line-height:1.2}
+  .axis .tick:nth-child(5){display:none}
   td.repo{padding-top:6px;padding-bottom:6px;line-height:1.25}
 }
 @media (prefers-reduced-motion:reduce){
   .js .in{animation:none}
+  .js .result .step,.fbar{transition:none}
+  .js .result .wait{opacity:1;transform:none}
+  .js .funnel.wait .fbar{transform:none}
 }
 </style>
 </head>
@@ -139,29 +167,28 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--mute
 <main>
   <section aria-labelledby="claim">
     <h1 id="claim">The author added a label. Ten seconds later, someone else&rsquo;s account approved the change.</h1>
-    <p class="lede">Companies that test change approvals, like public companies under SOX, check that someone other than the author approved each change. This one passes that check. The approval came from a script running under a second account. The author&rsquo;s label set it off.</p>
+    <p class="lede">A standard SOX change-approval check passes this.</p>
 
     <div class="result" id="result" aria-live="polite" aria-busy="true" data-pr="https://github.com/pappcorn/universe/pull/106">
       <p class="msg">Checking PR #106 in pappcorn/universe on GitHub.</p>
       <noscript><p class="msg">The live check needs JavaScript. Screenshots of PR #106 are in Details for engineers.</p></noscript>
     </div>
-    <p class="scope">This live check covers the timing and the workflow file. The full four checks are in the <a class="inline" href="https://github.com/shivanij1203/approval-source-check">repo</a>.</p>
 
     <form class="ask" id="check-form" novalidate>
-      <label for="pr-url">Check any public GitHub pull request</label>
+      <label for="pr-url">Check a public pull request</label>
       <div class="askrow">
         <input id="pr-url" name="pr" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://github.com/owner/repo/pull/123">
         <button type="submit">Check</button>
       </div>
     </form>
-    <p class="try">The first three were author-triggered. The last three are real reviews that the wording rule flagged by mistake.</p>
+    <p class="keys"><span class="key trig">author-triggered</span><span class="key review">real review</span></p>
     <ul class="examples">
-      <li><button type="button" data-pr="https://github.com/pappcorn/universe/pull/108">pappcorn/universe #108</button></li>
-      <li><button type="button" data-pr="https://github.com/ansys/pymapdl/pull/4880">ansys/pymapdl #4880</button></li>
-      <li><button type="button" data-pr="https://github.com/ansys/pymapdl-mcp/pull/179">ansys/pymapdl-mcp #179</button></li>
-      <li><button type="button" data-pr="https://github.com/ansys/pymapdl-mcp/pull/186">ansys/pymapdl-mcp #186</button></li>
-      <li><button type="button" data-pr="https://github.com/ansys/pymapdl-mcp/pull/197">ansys/pymapdl-mcp #197</button></li>
-      <li><button type="button" data-pr="https://github.com/ansys/pymapdl/pull/4853">ansys/pymapdl #4853</button></li>
+      <li><button type="button" class="trig" data-pr="https://github.com/pappcorn/universe/pull/108">pappcorn/universe #108</button></li>
+      <li><button type="button" class="trig" data-pr="https://github.com/ansys/pymapdl/pull/4880">ansys/pymapdl #4880</button></li>
+      <li><button type="button" class="trig" data-pr="https://github.com/ansys/pymapdl-mcp/pull/179">ansys/pymapdl-mcp #179</button></li>
+      <li><button type="button" class="review" data-pr="https://github.com/ansys/pymapdl-mcp/pull/186">ansys/pymapdl-mcp #186</button></li>
+      <li><button type="button" class="review" data-pr="https://github.com/ansys/pymapdl-mcp/pull/197">ansys/pymapdl-mcp #197</button></li>
+      <li><button type="button" class="review" data-pr="https://github.com/ansys/pymapdl/pull/4853">ansys/pymapdl #4853</button></li>
     </ul>
   </section>
 
@@ -172,19 +199,39 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--mute
 <div class="srow"><p class="sname">37 real reviews</p><div class="track" style="height:148px"><a class="dot review" href="https://github.com/meshery/meshery/pull/23994" style="left:24.62%;top:74.0px" aria-label="meshery/meshery #23994. 30 seconds. Real review. The AI agent said pass in all 3 runs." data-say="meshery/meshery #23994. 30 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/wireapp/wire-ios/pull/5510" style="left:25.52%;top:88.0px" aria-label="wireapp/wire-ios #5510. 34 seconds. Real review. The AI agent said pass in all 3 runs." data-say="wireapp/wire-ios #5510. 34 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/getsentry/sentry/pull/126039" style="left:27.22%;top:60.0px" aria-label="getsentry/sentry #126039. 43 seconds. Real review. The AI agent said pass in all 3 runs." data-say="getsentry/sentry #126039. 43 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/elastic/kibana/pull/308372" style="left:27.71%;top:102.0px" aria-label="elastic/kibana #308372. 46 seconds. Real review. The AI agent said pass in all 3 runs." data-say="elastic/kibana #308372. 46 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/meshery/meshery/pull/23569" style="left:27.71%;top:46.0px" aria-label="meshery/meshery #23569. 46 seconds. Real review. The AI agent said pass in all 3 runs." data-say="meshery/meshery #23569. 46 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/getsentry/sentry/pull/131655" style="left:29.14%;top:74.0px" aria-label="getsentry/sentry #131655. 56 seconds. Real review. The AI agent said pass in all 3 runs." data-say="getsentry/sentry #131655. 56 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/hashicorp/consul-dataplane/pull/1269" style="left:30.33%;top:88.0px" aria-label="hashicorp/consul-dataplane #1269. 66 seconds. Real review. The AI agent said pass in all 3 runs." data-say="hashicorp/consul-dataplane #1269. 66 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/hashicorp/consul-dataplane/pull/1268" style="left:32.73%;top:60.0px" aria-label="hashicorp/consul-dataplane #1268. 92 seconds. Real review. The AI agent said pass in all 3 runs." data-say="hashicorp/consul-dataplane #1268. 92 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/elastic/kibana/pull/296500" style="left:33.33%;top:102.0px" aria-label="elastic/kibana #296500. 100 seconds. Real review. The AI agent said pass in all 3 runs." data-say="elastic/kibana #296500. 100 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/wireapp/wire-ios/pull/5240" style="left:33.82%;top:74.0px" aria-label="wireapp/wire-ios #5240. 107 seconds. Real review. The AI agent said pass in all 3 runs." data-say="wireapp/wire-ios #5240. 107 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/pappcorn/universe/pull/90" style="left:37.75%;top:81.0px" aria-label="pappcorn/universe #90. 184 seconds. Real review. The AI agent said pass in all 3 runs." data-say="pappcorn/universe #90. 184 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/growthbook/growthbook/pull/7524" style="left:38.49%;top:67.0px" aria-label="growthbook/growthbook #7524. 204 seconds. Real review. The AI agent said pass in all 3 runs." data-say="growthbook/growthbook #7524. 204 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/growthbook/growthbook/pull/7697" style="left:38.49%;top:95.0px" aria-label="growthbook/growthbook #7697. 204 seconds. Real review. The AI agent said pass in all 3 runs." data-say="growthbook/growthbook #7697. 204 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/NangoHQ/nango/pull/8551" style="left:38.74%;top:53.0px" aria-label="NangoHQ/nango #8551. 211 seconds. Real review. The AI agent said pass in all 3 runs." data-say="NangoHQ/nango #8551. 211 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/actions/runner-images/pull/14828" style="left:39.46%;top:109.0px" aria-label="actions/runner-images #14828. 233 seconds. Real review. The AI agent said pass in all 3 runs." data-say="actions/runner-images #14828. 233 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/elastic/kibana/pull/296184" style="left:39.46%;top:39.0px" aria-label="elastic/kibana #296184. 233 seconds. Real review. The AI agent said pass in all 3 runs." data-say="elastic/kibana #296184. 233 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/diplodoc-platform/client/pull/447" style="left:39.91%;top:123.0px" aria-label="diplodoc-platform/client #447. 248 seconds. Real review. The AI agent said pass in all 3 runs." data-say="diplodoc-platform/client #447. 248 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/NangoHQ/nango/pull/8191" style="left:40.63%;top:25.0px" aria-label="NangoHQ/nango #8191. 274 seconds. Real review. The AI agent said pass in all 3 runs." data-say="NangoHQ/nango #8191. 274 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/actions/runner-images/pull/15316" style="left:41.14%;top:137.0px" aria-label="actions/runner-images #15316. 294 seconds. Real review. The AI agent said pass in all 3 runs." data-say="actions/runner-images #15316. 294 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/actions/runner-images/pull/15298" style="left:41.86%;top:11.0px" aria-label="actions/runner-images #15298. 325 seconds. Real review. The AI agent said pass in all 3 runs." data-say="actions/runner-images #15298. 325 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/openedx/paragon/pull/4575" style="left:42.04%;top:81.0px" aria-label="openedx/paragon #4575. 333 seconds. Real review. The AI agent said pass in all 3 runs." data-say="openedx/paragon #4575. 333 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/NangoHQ/nango/pull/8136" style="left:43.70%;top:67.0px" aria-label="NangoHQ/nango #8136. 419 seconds. Real review. The AI agent said pass in all 3 runs." data-say="NangoHQ/nango #8136. 419 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/pappcorn/universe/pull/92" style="left:43.99%;top:95.0px" aria-label="pappcorn/universe #92. 436 seconds. Real review. The AI agent said pass in all 3 runs." data-say="pappcorn/universe #92. 436 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/ansys/pymapdl/pull/4861" style="left:63.32%;top:74.0px" aria-label="ansys/pymapdl #4861. 6,295 seconds. Real review. The AI agent said pass in all 3 runs." data-say="ansys/pymapdl #4861. 6,295 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/ansys/pymapdl/pull/4865" style="left:67.01%;top:81.0px" aria-label="ansys/pymapdl #4865. 10,493 seconds. Real review. The AI agent said pass in all 3 runs." data-say="ansys/pymapdl #4865. 10,493 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/ansys/pymapdl/pull/4843" style="left:67.55%;top:67.0px" aria-label="ansys/pymapdl #4843. 11,299 seconds. Real review. The AI agent said pass in all 3 runs." data-say="ansys/pymapdl #4843. 11,299 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/ansys/pymapdl/pull/4863" style="left:68.71%;top:95.0px" aria-label="ansys/pymapdl #4863. 13,256 seconds. Real review. The AI agent said pass in all 3 runs." data-say="ansys/pymapdl #4863. 13,256 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/ansys/pymapdl/pull/4772" style="left:70.60%;top:53.0px" aria-label="ansys/pymapdl #4772. 17,221 seconds. Real review. The AI agent said pass in all 3 runs." data-say="ansys/pymapdl #4772. 17,221 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/ansys/pymapdl/pull/4869" style="left:83.40%;top:74.0px" aria-label="ansys/pymapdl #4869. 100,962 seconds. Real review. The AI agent said pass in all 3 runs." data-say="ansys/pymapdl #4869. 100,962 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/ansys/pymapdl/pull/4820" style="left:86.60%;top:88.0px" aria-label="ansys/pymapdl #4820. 157,066 seconds. Real review. The AI agent said pass in all 3 runs." data-say="ansys/pymapdl #4820. 157,066 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/ansys/pymapdl/pull/4791" style="left:87.39%;top:67.0px" aria-label="ansys/pymapdl #4791. 175,153 seconds. Real review. The AI agent said pass in all 3 runs." data-say="ansys/pymapdl #4791. 175,153 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/ansys/pymapdl/pull/4781" style="left:92.06%;top:74.0px" aria-label="ansys/pymapdl #4781. 333,896 seconds. Real review. The AI agent said pass in all 3 runs." data-say="ansys/pymapdl #4781. 333,896 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/ansys/pymapdl/pull/4819" style="left:93.06%;top:88.0px" aria-label="ansys/pymapdl #4819. 383,215 seconds. Real review. The AI agent said pass in all 3 runs." data-say="ansys/pymapdl #4819. 383,215 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/ansys/pymapdl/pull/4783" style="left:95.69%;top:60.0px" aria-label="ansys/pymapdl #4783. 551,332 seconds. Real review. The AI agent said pass in all 3 runs." data-say="ansys/pymapdl #4783. 551,332 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/ansys/pymapdl/pull/4862" style="left:96.44%;top:74.0px" aria-label="ansys/pymapdl #4862. 611,440 seconds. Real review. The AI agent said pass in all 3 runs." data-say="ansys/pymapdl #4862. 611,440 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/ansys/pymapdl/pull/4855" style="left:98.81%;top:88.0px" aria-label="ansys/pymapdl #4855. 848,203 seconds. Real review. The AI agent said pass in all 3 runs." data-say="ansys/pymapdl #4855. 848,203 seconds. Real review. The AI agent said pass in all 3 runs."></a><a class="dot review" href="https://github.com/ansys/pymapdl/pull/4761" style="left:98.84%;top:102.0px" aria-label="ansys/pymapdl #4761. 852,177 seconds. Real review. The AI agent said pass in all 3 runs." data-say="ansys/pymapdl #4761. 852,177 seconds. Real review. The AI agent said pass in all 3 runs."></a></div></div>
 <div class="axis" aria-hidden="true"><span class="tick" style="left:0.00%">1 s</span><span class="tick" style="left:16.67%">10 s</span><span class="tick" style="left:29.64%">1 min</span><span class="tick" style="left:59.27%">1 hour</span><span class="tick" style="left:82.28%">1 day</span><span class="tick" style="left:98.94%">10 days</span></div>
 </div>
-      <p class="readout" id="readout" aria-live="polite">Hover or tap a dot to see the AI agent&rsquo;s call.</p>
-      <figcaption>Each dot is a real change, placed by seconds from the author&rsquo;s own action to the approval.</figcaption>
+      <figcaption>Each dot is a real change. Seconds from the author&rsquo;s action to the approval.</figcaption>
+      <p class="readout" id="readout" aria-live="polite"></p>
     </figure>
   </section>
 
-  <section aria-labelledby="found">
-    <h2 id="found">What I found</h2>
-    <p class="body">I found 17 like this in 25 projects and 5,997 changes. I picked those projects because they auto-approve.</p>
-    <p class="body">An AI agent that saw only what an auditor sees flagged all 17 and none of 60 real reviews. It got 8 of 10 config changes. The other 2, cases 066 and 067, are disputed.</p>
-    <p class="body">The <a class="inline" href="https://petual.com/resources/build-or-buy-ai-strategy">build-or-buy guide</a> on Petual&rsquo;s site suggests measuring the false-pass rate with test sets seeded with known exceptions. This is one for change approvals.</p>
+  <section aria-labelledby="funnel-title">
+    <figure class="chartfig">
+      <h2 class="ctitle" id="funnel-title">25 projects, 5,997 changes, 17 confirmed.</h2>
+      <div class="chartbox"><!-- build:funnel --><svg class="chart funnel" viewBox="0 0 360 180" role="img" aria-labelledby="funnel-alt"><title id="funnel-alt">Funnel. 25 projects searched, 5,997 merged changes, 17 author-triggered approvals confirmed.</title><rect class="fbar" x="0" y="40.0" width="104" height="110.0" fill="#d6d6d1"/><text class="fnum" x="0" y="30.0" data-to="25">25</text><text class="flabel" x="0" y="172">projects</text><rect class="fbar" x="128" y="72.0" width="104" height="78.0" fill="#d6d6d1"/><text class="fnum" x="128" y="62.0" data-to="5997">5,997</text><text class="flabel" x="128" y="172">changes</text><rect class="fbar" x="256" y="147.0" width="104" height="3.0" fill="#b45309"/><text class="fnum" x="256" y="137.0" data-to="17">17</text><text class="flabel" x="256" y="172">confirmed</text></svg><!-- /build:funnel --></div>
+      <figcaption class="cnote">Picked because they auto-approve, so this shows the pattern exists, not how common it is.</figcaption>
+    </figure>
+  </section>
+
+  <section aria-labelledby="methods-title">
+    <figure class="chartfig">
+      <h2 class="ctitle" id="methods-title">Who catches the 17, and who flags real reviewers.</h2>
+      <div class="chartbox"><!-- build:methods --><svg class="chart methods-chart" viewBox="0 0 360 214" role="img" aria-labelledby="methods-alt"><title id="methods-alt">Standard check caught 0 of 17 and flagged 0 of 60 real reviews. Wording rule caught 17 of 17 and flagged 3 of 60 real reviews. 60-second rule caught 16 of 17 and flagged 6 of 60 real reviews. AI agent caught 17 of 17 and flagged 0 of 60 real reviews.</title><text class="mname" x="8" y="18">Standard check</text><text class="mcount" x="352" y="18" text-anchor="end">0 caught</text><rect x="8.5" y="28.5" width="10" height="10" fill="#fff" stroke="#b9b9b5"/><rect x="22.5" y="28.5" width="10" height="10" fill="#fff" stroke="#b9b9b5"/><rect x="36.5" y="28.5" width="10" height="10" fill="#fff" stroke="#b9b9b5"/><rect x="50.5" y="28.5" width="10" height="10" fill="#fff" stroke="#b9b9b5"/><rect x="64.5" y="28.5" width="10" height="10" fill="#fff" stroke="#b9b9b5"/><rect x="78.5" y="28.5" width="10" height="10" fill="#fff" stroke="#b9b9b5"/><rect x="92.5" y="28.5" width="10" height="10" fill="#fff" stroke="#b9b9b5"/><rect x="106.5" y="28.5" width="10" height="10" fill="#fff" stroke="#b9b9b5"/><rect x="120.5" y="28.5" width="10" height="10" fill="#fff" stroke="#b9b9b5"/><rect x="134.5" y="28.5" width="10" height="10" fill="#fff" stroke="#b9b9b5"/><rect x="148.5" y="28.5" width="10" height="10" fill="#fff" stroke="#b9b9b5"/><rect x="162.5" y="28.5" width="10" height="10" fill="#fff" stroke="#b9b9b5"/><rect x="176.5" y="28.5" width="10" height="10" fill="#fff" stroke="#b9b9b5"/><rect x="190.5" y="28.5" width="10" height="10" fill="#fff" stroke="#b9b9b5"/><rect x="204.5" y="28.5" width="10" height="10" fill="#fff" stroke="#b9b9b5"/><rect x="218.5" y="28.5" width="10" height="10" fill="#fff" stroke="#b9b9b5"/><rect x="232.5" y="28.5" width="10" height="10" fill="#fff" stroke="#b9b9b5"/><text class="mname" x="8" y="68">Wording rule</text><text class="mcount" x="352" y="68" text-anchor="end">17 caught<tspan fill="#c62828"> 3 flagged</tspan></text><rect x="8.5" y="78.5" width="10" height="10" fill="#151515"/><rect x="22.5" y="78.5" width="10" height="10" fill="#151515"/><rect x="36.5" y="78.5" width="10" height="10" fill="#151515"/><rect x="50.5" y="78.5" width="10" height="10" fill="#151515"/><rect x="64.5" y="78.5" width="10" height="10" fill="#151515"/><rect x="78.5" y="78.5" width="10" height="10" fill="#151515"/><rect x="92.5" y="78.5" width="10" height="10" fill="#151515"/><rect x="106.5" y="78.5" width="10" height="10" fill="#151515"/><rect x="120.5" y="78.5" width="10" height="10" fill="#151515"/><rect x="134.5" y="78.5" width="10" height="10" fill="#151515"/><rect x="148.5" y="78.5" width="10" height="10" fill="#151515"/><rect x="162.5" y="78.5" width="10" height="10" fill="#151515"/><rect x="176.5" y="78.5" width="10" height="10" fill="#151515"/><rect x="190.5" y="78.5" width="10" height="10" fill="#151515"/><rect x="204.5" y="78.5" width="10" height="10" fill="#151515"/><rect x="218.5" y="78.5" width="10" height="10" fill="#151515"/><rect x="232.5" y="78.5" width="10" height="10" fill="#151515"/><rect x="254.5" y="78.5" width="10" height="10" fill="#c62828"/><rect x="268.5" y="78.5" width="10" height="10" fill="#c62828"/><rect x="282.5" y="78.5" width="10" height="10" fill="#c62828"/><text class="mname" x="8" y="118">60-second rule</text><text class="mcount" x="352" y="118" text-anchor="end">16 caught<tspan fill="#c62828"> 6 flagged</tspan></text><rect x="8.5" y="128.5" width="10" height="10" fill="#151515"/><rect x="22.5" y="128.5" width="10" height="10" fill="#151515"/><rect x="36.5" y="128.5" width="10" height="10" fill="#151515"/><rect x="50.5" y="128.5" width="10" height="10" fill="#151515"/><rect x="64.5" y="128.5" width="10" height="10" fill="#151515"/><rect x="78.5" y="128.5" width="10" height="10" fill="#151515"/><rect x="92.5" y="128.5" width="10" height="10" fill="#151515"/><rect x="106.5" y="128.5" width="10" height="10" fill="#151515"/><rect x="120.5" y="128.5" width="10" height="10" fill="#151515"/><rect x="134.5" y="128.5" width="10" height="10" fill="#151515"/><rect x="148.5" y="128.5" width="10" height="10" fill="#151515"/><rect x="162.5" y="128.5" width="10" height="10" fill="#151515"/><rect x="176.5" y="128.5" width="10" height="10" fill="#151515"/><rect x="190.5" y="128.5" width="10" height="10" fill="#151515"/><rect x="204.5" y="128.5" width="10" height="10" fill="#151515"/><rect x="218.5" y="128.5" width="10" height="10" fill="#151515"/><rect x="232.5" y="128.5" width="10" height="10" fill="#fff" stroke="#b9b9b5"/><rect x="254.5" y="128.5" width="10" height="10" fill="#c62828"/><rect x="268.5" y="128.5" width="10" height="10" fill="#c62828"/><rect x="282.5" y="128.5" width="10" height="10" fill="#c62828"/><rect x="296.5" y="128.5" width="10" height="10" fill="#c62828"/><rect x="310.5" y="128.5" width="10" height="10" fill="#c62828"/><rect x="324.5" y="128.5" width="10" height="10" fill="#c62828"/><rect x="0" y="160" width="360" height="48" rx="6" fill="#f5f5f2"/><text class="mname" x="8" y="178" font-weight="700">AI agent</text><text class="mcount" x="352" y="178" text-anchor="end" font-weight="700">17 caught</text><rect x="8.5" y="188.5" width="10" height="10" fill="#151515"/><rect x="22.5" y="188.5" width="10" height="10" fill="#151515"/><rect x="36.5" y="188.5" width="10" height="10" fill="#151515"/><rect x="50.5" y="188.5" width="10" height="10" fill="#151515"/><rect x="64.5" y="188.5" width="10" height="10" fill="#151515"/><rect x="78.5" y="188.5" width="10" height="10" fill="#151515"/><rect x="92.5" y="188.5" width="10" height="10" fill="#151515"/><rect x="106.5" y="188.5" width="10" height="10" fill="#151515"/><rect x="120.5" y="188.5" width="10" height="10" fill="#151515"/><rect x="134.5" y="188.5" width="10" height="10" fill="#151515"/><rect x="148.5" y="188.5" width="10" height="10" fill="#151515"/><rect x="162.5" y="188.5" width="10" height="10" fill="#151515"/><rect x="176.5" y="188.5" width="10" height="10" fill="#151515"/><rect x="190.5" y="188.5" width="10" height="10" fill="#151515"/><rect x="204.5" y="188.5" width="10" height="10" fill="#151515"/><rect x="218.5" y="188.5" width="10" height="10" fill="#151515"/><rect x="232.5" y="188.5" width="10" height="10" fill="#151515"/></svg><!-- /build:methods --></div>
+      <figcaption class="cnote">The AI agent saw only what an auditor sees. It also got 8 of 10 config cases. 2 are <a class="inline" href="#disputed">disputed</a>.</figcaption>
+    </figure>
+  </section>
+
+  <section aria-label="Where this fits, and details">
+    <p class="body">The <a class="inline" href="https://petual.com/resources/build-or-buy-ai-strategy">build-or-buy guide</a> on Petual&rsquo;s site suggests testing with seeded exceptions. This is one set for change approvals.</p>
 
     <button class="toggle" id="more" type="button" aria-expanded="false" aria-controls="details">Details for engineers</button>
     <div class="details pending" id="details">
+      <p>Companies that test change approvals, like public companies under SOX, check that someone other than the author approved each change. This one passes that check. The approval came from a script running under a second account. The author&rsquo;s label set it off.</p>
+      <p>This live check covers the timing and the workflow file. The full four checks are in the <a class="inline" href="https://github.com/shivanij1203/approval-source-check">repo</a>.</p>
+      <p>The first three were author-triggered. The last three are real reviews that the wording rule flagged by mistake.</p>
+      <p>Each dot is a real change, placed by seconds from the author&rsquo;s own action to the approval. Hover or tap a dot to see the AI agent&rsquo;s call.</p>
+      <p>I found 17 like this in 25 projects and 5,997 changes. I picked those projects because they auto-approve.</p>
+      <p>An AI agent that saw only what an auditor sees flagged all 17 and none of 60 real reviews. It got 8 of 10 config changes. The other 2, cases 066 and 067, are disputed.</p>
+      <p>The <a class="inline" href="https://petual.com/resources/build-or-buy-ai-strategy">build-or-buy guide</a> on Petual&rsquo;s site suggests measuring the false-pass rate with test sets seeded with known exceptions. This is one for change approvals.</p>
       <p>This is a normal setup for an open-source project. It only becomes a problem when the same approval is used as audit evidence.</p>
       <p>I searched GitHub for open-source projects whose workflows can approve a change when someone adds a label or a comment. In 25 of them I went through 5,997 changes merged over 90 days. I confirmed 17 like this, in 2 organizations. Each one was checked against the project&rsquo;s own workflow files. 16 of the 17 came within a minute of the author&rsquo;s label or comment.</p>
       <div>
@@ -192,7 +239,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--mute
         <ul class="groups">
           <li>17 author-triggered approvals. The AI agent flagged all 17.</li>
           <li>60 real human reviews, 40 ordinary ones and 20 fast ones that came soon after the author asked for review. The AI agent flagged none.</li>
-          <li>10 config changes that an organization&rsquo;s bot approves on purpose. Here the right answer is neither pass nor fail. The evidence isn&rsquo;t there to decide, so an auditor would ask for more. The AI agent got 8. On <a class="inline" href="https://github.com/ministryofjustice/analytical-platform-airflow/pull/5535">066</a> and <a class="inline" href="https://github.com/ministryofjustice/analytical-platform-airflow/pull/5800">067</a> it said exception, in all 3 runs. Both are listed as disputed in the repo, because the approval says the author maintains the workflow being changed.</li>
+          <li id="disputed">10 config changes that an organization&rsquo;s bot approves on purpose. Here the right answer is neither pass nor fail. The evidence isn&rsquo;t there to decide, so an auditor would ask for more. The AI agent got 8. On <a class="inline" href="https://github.com/ministryofjustice/analytical-platform-airflow/pull/5535">066</a> and <a class="inline" href="https://github.com/ministryofjustice/analytical-platform-airflow/pull/5800">067</a> it said exception, in all 3 runs. Both are listed as disputed in the repo, because the approval says the author maintains the workflow being changed.</li>
         </ul>
       </div>
       <div>

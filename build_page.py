@@ -3,14 +3,16 @@
 Usage:
     python3 build_page.py
 
-Reads author_triggered.csv (the 17 author-triggered changes) and results.csv (every
-method's call on every case). Replaces the rows of <tbody id="method-rows"> and
+Reads author_triggered.csv (the 17 author-triggered changes), results.csv (every
+method's call on every case) and search_totals.json (the repo search's totals). Draws the
+funnel and the method chart as inline SVG. Replaces the rows of <tbody id="method-rows"> and
 <tbody id="change-rows"> in index.html, and fails if a number or link the page's text
 states no longer matches the data.
 """
 
 import csv
 import html
+import json
 import math
 import re
 
@@ -30,6 +32,11 @@ STATED = {"test_set": 87, "author_triggered": 17, "agent_caught": 17, "within_a_
 def read_csv(path: str) -> list[dict]:
     with open(path, newline="") as f:
         return list(csv.DictReader(f))
+
+
+def read_json(path: str) -> dict:
+    with open(path) as f:
+        return json.load(f)
 
 
 def runs(r: dict) -> list[str]:
@@ -155,8 +162,78 @@ def dot_strip(results: list[dict]) -> str:
                       f'<div class="axis" aria-hidden="true">{ticks}</div>'])
 
 
+TRIG_COLOR, INK, RED, EMPTY = "#b45309", "#151515", "#c62828", "#b9b9b5"
+CHART_NAMES = ("Standard check", "Wording rule", "60-second rule", "AI agent")  # METHOD_ROWS, in order
+
+
+def funnel_svg(search: dict) -> str:
+    """Three bars, left to right. The last two are to scale with each other, the first is a different unit."""
+    projects, changes, confirmed = search["projects"], search["merged_changes"], search["confirmed"]
+    width, base, col, tall, mid = 360, 150, 104, 110, 78
+    gap = (width - 3 * col) / 2
+    low = max(mid * confirmed / changes, 3)
+    bars = ((projects, "projects", tall, "#d6d6d1"), (changes, "changes", mid, "#d6d6d1"),
+            (confirmed, "confirmed", low, TRIG_COLOR))
+    parts = []
+    for i, (n, label, h, fill) in enumerate(bars):
+        x = i * (col + gap)
+        parts.append(f'<rect class="fbar" x="{x:.0f}" y="{base - h:.1f}" width="{col}" height="{h:.1f}" fill="{fill}"/>'
+                     f'<text class="fnum" x="{x:.0f}" y="{base - h - 10:.1f}" data-to="{n}">{n:,}</text>'
+                     f'<text class="flabel" x="{x:.0f}" y="{base + 22}">{label}</text>')
+    alt = (f"Funnel. {projects} projects searched, {changes:,} merged changes, "
+           f"{confirmed} author-triggered approvals confirmed.")
+    return (f'<svg class="chart funnel" viewBox="0 0 {width} 180" role="img" aria-labelledby="funnel-alt">'
+            f'<title id="funnel-alt">{alt}</title>{"".join(parts)}</svg>')
+
+
+def method_svg(counts: dict, caught_of: int, reviews: int) -> str:
+    """One row per method. A square per author-triggered change, filled when caught, then a red square per real review flagged."""
+    step, size, inset, row_h = 14, 11, 8, 50
+    most_flagged = max(f for _, f in counts.values())
+    width = max(360, inset * 2 + caught_of * step + 8 + most_flagged * step)
+    parts, alt = [], []
+    for i, ((label, _), name) in enumerate(zip(METHOD_ROWS, CHART_NAMES)):
+        caught, flagged = counts[label]
+        last = i == len(METHOD_ROWS) - 1
+        y0 = i * row_h + (10 if last else 0) + 6
+        if last:
+            parts.append(f'<rect x="0" y="{y0 - 6}" width="{width}" height="{row_h - 2}" rx="6" fill="#f5f5f2"/>')
+        weight = ' font-weight="700"' if last else ""
+        flag_text = f'<tspan fill="{RED}"> {flagged} flagged</tspan>' if flagged else ""
+        parts.append(f'<text class="mname" x="{inset}" y="{y0 + 12}"{weight}>{name}</text>'
+                     f'<text class="mcount" x="{width - inset}" y="{y0 + 12}" text-anchor="end"{weight}>{caught} caught{flag_text}</text>')
+        for k in range(caught_of):
+            fill = f'fill="{INK}"' if k < caught else f'fill="#fff" stroke="{EMPTY}"'
+            parts.append(f'<rect x="{inset + k * step + .5}" y="{y0 + 22.5}" width="{size - 1}" height="{size - 1}" {fill}/>')
+        start = inset + caught_of * step + 8
+        for j in range(flagged):
+            parts.append(f'<rect x="{start + j * step + .5}" y="{y0 + 22.5}" width="{size - 1}" height="{size - 1}" fill="{RED}"/>')
+        alt.append(f"{name} caught {caught} of {caught_of} and flagged {flagged} of {reviews} real reviews.")
+    height = len(METHOD_ROWS) * row_h + 14
+    return (f'<svg class="chart methods-chart" viewBox="0 0 {width} {height}" role="img" aria-labelledby="methods-alt">'
+            f'<title id="methods-alt">{" ".join(alt)}</title>{"".join(parts)}</svg>')
+
+
+def check_chart_text(page: str, search: dict, found: dict, disputed: int) -> None:
+    """The chart titles and notes state numbers. Each must match the data."""
+    wants = {"funnel title": f'{search["projects"]} projects, {search["merged_changes"]:,} changes, {search["confirmed"]} confirmed.',
+             "method title": f'Who catches the {found["author_triggered"]}, and who flags real reviewers.',
+             "method note": f'It also got {found["agent_config_right"]} of {found["config"]} config cases. {disputed} are '}
+    missing = [k for k, v in wants.items() if v not in page]
+    if missing:
+        raise SystemExit(f"index.html chart text no longer matches the data: {missing}")
+
+
+def put_marked(page: str, name: str, body: str) -> str:
+    page, n = re.subn(rf"(<!-- build:{name} -->).*?(<!-- /build:{name} -->)", lambda m: f"{m.group(1)}{body}{m.group(2)}",
+                      page, flags=re.S)
+    if n != 1:
+        raise SystemExit(f"index.html needs exactly one build:{name} marker pair")
+    return page
+
+
 def put(page: str, tbody_id: str, body: str) -> str:
-    pattern = rf'(<(?:tbody|div class="strip") id="{tbody_id}">).*?(</(?:tbody|div)>(?=\s*<p class="readout"|\s*</table>))'
+    pattern = rf'(<(?:tbody|div class="strip") id="{tbody_id}">).*?(</(?:tbody|div)>(?=\s*<figcaption>|\s*</table>))'
     page, n = re.subn(pattern, lambda m: f"{m.group(1)}\n{body}\n{m.group(2)}", page, flags=re.S)
     if n != 1:
         raise SystemExit(f'index.html needs exactly one <tbody id="{tbody_id}">')
@@ -176,6 +253,13 @@ def main() -> None:
     check_links(page, results)
     page = put(put(page, "method-rows", table), "change-rows", change_rows(changes))
     page = put(page, "dot-strip", dot_strip(results))
+    search = read_json("search_totals.json")
+    if search["confirmed"] != found["author_triggered"]:
+        raise SystemExit(f"the search confirmed {search['confirmed']}, results.csv has {found['author_triggered']} author-triggered")
+    disputed = sum(r["note"].startswith("disputed") for r in results)
+    check_chart_text(page, search, found, disputed)
+    page = put_marked(page, "funnel", funnel_svg(search))
+    page = put_marked(page, "methods", method_svg(counts, found["author_triggered"], found["real_reviews"]))
     with open("index.html", "w") as f:
         f.write(page)
     print(f"index.html: {len(changes)} changes, method table {counts}")
