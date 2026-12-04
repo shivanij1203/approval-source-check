@@ -7,7 +7,7 @@
   var KEEP_MS = 60 * 60 * 1000;
   var COUNT_MS = 1500;
   var STEP_MS = 500;
-  var CHECK_PATH = "<svg class=\"mark\" viewBox=\"0 0 20 20\" aria-hidden=\"true\"><path d=\"M5.5 10.5l3 3 6-7\" fill=\"none\" stroke=\"#151515\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>";
+  var CHECK_PATH = "<svg class=\"mark\" viewBox=\"0 0 20 20\" aria-hidden=\"true\"><path d=\"M5.5 10.5l3 3 6-7\" fill=\"none\" stroke=\"#011c3a\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>";
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   var GENERIC = ["bot", "app", "ci", "cd", "github", "actions", "auto", "approve", "approver", "dev", "the",
     "token", "admin", "team", "review", "reviewer", "merge", "release"];

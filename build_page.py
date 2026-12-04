@@ -247,7 +247,7 @@ def method_svg(counts: dict, caught_of: int, reviews: int) -> str:
         last = i == len(METHOD_ROWS) - 1
         y0 = i * row_h + (10 if last else 0) + 6
         if last:
-            parts.append(f'<rect x="0" y="{y0 - 6}" width="{width}" height="{row_h - 2}" rx="6" fill="#f5f5f2"/>')
+            parts.append(f'<rect x="0" y="{y0 - 6}" width="{width}" height="{row_h - 2}" rx="6" fill="#f6f8fb"/>')
         weight = ' font-weight="700"' if last else ""
         wrong = f'<tspan class="wrongtext"> &#183; {flagged} wrong</tspan>' if flagged else ' &#183; 0 wrong'
         parts.append(f'<text class="mname" x="{inset}" y="{y0 + 12}"{weight}>{name}</text>'
@@ -260,7 +260,8 @@ def method_svg(counts: dict, caught_of: int, reviews: int) -> str:
             parts.append(f'<circle class="{cls}" cx="{inset + k * step + step / 2:.1f}" cy="{cy}" r="{rad}"{delay}/>')
         start = inset + caught_of * step + 8
         for j in range(flagged):
-            parts.append(f'<circle class="wrong" cx="{start + j * step + step / 2:.1f}" cy="{cy}" r="{rad}" style="transition-delay:{order * 35}ms"/>')
+            parts.append(f'<rect class="wrong" x="{start + j * step + step / 2 - rad:.1f}" y="{cy - rad:.1f}" width="{2 * rad:.1f}" '
+                         f'height="{2 * rad:.1f}" rx="1" style="transition-delay:{order * 35}ms"/>')
             order += 1
         alt.append(f"{name} caught {caught} of {caught_of} and marked {flagged} of {reviews} real reviews wrong.")
     height = len(METHOD_ROWS) * row_h + 14

@@ -27,14 +27,14 @@
 
   function drawGrid(canvas) {
     var total = Number(canvas.getAttribute("data-total")), hit = Number(canvas.getAttribute("data-hit"));
-    var GRAY = "#d3d3ce", AMBER = "#b45309", PAD = 8, STAGGER_MS = 55, GROW_MS = 520;
+    var GRAY = "#8a93a6", ACCENT = "#b369f0", RING = "#011c3a", PAD = 10, STAGGER_MS = 55, GROW_MS = 520;
     var hits = [], lit = reduced() ? 1e9 : -1, layer = null, size = null;
 
-    /* Where the confirmed ones sit is for show only. They are kept 3 cells apart so none overlap. */
+    /* Where the confirmed ones sit is for show only. They are kept 4 cells apart so none overlap. */
     function pickHits(n, k, cols) {
       var seed = 17, out = [];
       function rand() { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; }
-      function near(a, b) { return Math.abs(a % cols - b % cols) < 3 && Math.abs(Math.floor(a / cols) - Math.floor(b / cols)) < 3; }
+      function near(a, b) { return Math.abs(a % cols - b % cols) < 4 && Math.abs(Math.floor(a / cols) - Math.floor(b / cols)) < 4; }
       while (out.length < k) {
         var i = Math.floor(rand() * n);
         if (!out.some(function (j) { return near(i, j); })) out.push(i);
@@ -75,20 +75,23 @@
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(layer, 0, 0);
       ctx.scale(size.ratio, size.ratio);
-      var full = size.cell < 5 ? 4 : 5;
+      var full = size.cell < 5 ? 5 : 6;
       hits.forEach(function (i, n) {
         var share = elapsed < 0 ? 0 : Math.min(Math.max((elapsed - n * STAGGER_MS) / GROW_MS, 0), 1);
         if (!share) return;
         var ease = 1 - Math.pow(1 - share, 3), c = centre(i), r = size.cell * 0.34 + (full - size.cell * 0.34) * ease;
         ctx.beginPath();
-        ctx.arc(c.x, c.y, r + 1.5, 0, 2 * Math.PI);
+        ctx.arc(c.x, c.y, r + 2.5, 0, 2 * Math.PI);
         ctx.fillStyle = "#fff";
         ctx.fill();
         ctx.beginPath();
         ctx.arc(c.x, c.y, r, 0, 2 * Math.PI);
         ctx.globalAlpha = 0.35 + 0.65 * ease;
-        ctx.fillStyle = AMBER;
+        ctx.fillStyle = ACCENT;
         ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = RING;
+        ctx.stroke();
         ctx.globalAlpha = 1;
       });
     }
