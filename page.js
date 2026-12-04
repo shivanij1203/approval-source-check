@@ -21,13 +21,31 @@
 
   function reduced() { return matchMedia("(prefers-reduced-motion: reduce)").matches; }
 
-  /* One dot per change searched. The confirmed ones light up in amber the first time the grid scrolls into view. */
+  /* Seconds chart. Hover or focus a dot to read it. On touch the first tap reads it and a second tap opens the PR. */
+  var readout = document.getElementById("readout"), current = null;
+  function show(dot) {
+    if (current) current.classList.remove("on");
+    current = dot;
+    dot.classList.add("on");
+    readout.textContent = dot.getAttribute("data-say") + " Click, or tap it again, to open the PR.";
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".secplot .dot"), function (dot) {
+    dot.addEventListener("mouseenter", function () { show(dot); });
+    dot.addEventListener("focus", function () { show(dot); });
+    dot.addEventListener("touchend", function (e) {
+      if (current === dot) return;
+      e.preventDefault();
+      show(dot);
+    });
+  });
+
+  /* One dot per change searched. The confirmed ones light up in purple the first time the grid scrolls into view. */
   var grid = document.getElementById("dot-grid");
   if (grid && grid.getContext) drawGrid(grid);
 
   function drawGrid(canvas) {
     var total = Number(canvas.getAttribute("data-total")), hit = Number(canvas.getAttribute("data-hit"));
-    var GRAY = "#8a93a6", ACCENT = "#b369f0", RING = "#011c3a", PAD = 10, STAGGER_MS = 55, GROW_MS = 520;
+    var GRAY = "#838c9f", ACCENT = "#b369f0", RING = "#011c3a", PAD = 10, STAGGER_MS = 55, GROW_MS = 520;
     var hits = [], lit = reduced() ? 1e9 : -1, layer = null, size = null;
 
     /* Where the confirmed ones sit is for show only. They are kept 4 cells apart so none overlap. */
@@ -43,7 +61,9 @@
     }
 
     function layout() {
-      var w = canvas.clientWidth, cell = w < 600 ? 4 : 6;
+      /* The cell grows with the width, so wide screens get a taller grid with dots that are easy to spot. */
+      var w = canvas.clientWidth, target = w < 600 ? 300 : 420;
+      var cell = Math.max(4, Math.min(12, Math.floor(Math.sqrt((w - 2 * PAD) * target / total))));
       var cols = Math.floor((w - 2 * PAD) / cell), rows = Math.ceil(total / cols);
       var h = rows * cell + 2 * PAD, ratio = window.devicePixelRatio || 1;
       canvas.style.height = h + "px";
@@ -75,7 +95,7 @@
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(layer, 0, 0);
       ctx.scale(size.ratio, size.ratio);
-      var full = size.cell < 5 ? 5 : 6;
+      var full = Math.max(5, size.cell * 0.7);
       hits.forEach(function (i, n) {
         var share = elapsed < 0 ? 0 : Math.min(Math.max((elapsed - n * STAGGER_MS) / GROW_MS, 0), 1);
         if (!share) return;

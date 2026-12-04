@@ -109,21 +109,24 @@ def check_no_text_run(results: list[dict]) -> None:
 
 
 DOT = 14  # px, the dots' diameter
-NOMINAL_WIDTH = 330  # px, the narrowest track; dots are stacked so none overlap at this width
+NARROW, WIDE = 330, 1000  # px, the track widths the two stackings are made for; wider screens only spread them out
 LOG_MAX = 6  # the axis runs from 1 second to 10**6 seconds, about 12 days
-TICKS = ((1, "1 s"), (10, "10 s"), (60, "1 min"), (3600, "1 hour"), (86400, "1 day"), (864000, "10 days"))
+TICKS = ((1, "1 s", "1 s"), (10, "10 s", "10 s"), (60, "1 min", "1 m"), (3600, "1 hour", "1 h"),
+         (86400, "1 day", "1 d"), (864000, "10 days", "10 d"))
+BAND = (5, 15)  # seconds, the shaded band
+LABEL_ZONE, DROP_MS = 54, 1400  # px above the dots for the band label; ms for the left to right drop
 
 
 def x_share(seconds: float) -> float:
     return min(max(math.log10(max(seconds, 1)) / LOG_MAX, 0), 1)
 
 
-def stack(xs: list[float]) -> list[float]:
-    """A vertical offset for each dot, nearest the middle line first, so no two overlap."""
+def stack(xs: list[float], width: int) -> list[float]:
+    """A vertical offset for each dot, nearest the middle line first, so no two overlap at this width."""
     placed, out = [], []
     for x in xs:
-        px = x * NOMINAL_WIDTH
-        for k in range(200):
+        px = x * width
+        for k in range(400):
             y = (k + 1) // 2 * (DOT / 2) * (1 if k % 2 else -1)
             if all((px - qx) ** 2 + (y - qy) ** 2 >= DOT ** 2 for qx, qy in placed):
                 break
@@ -132,35 +135,47 @@ def stack(xs: list[float]) -> list[float]:
     return out
 
 
-def dot_row(name: str, kind: str, rows: list[dict]) -> str:
-    rows = sorted(rows, key=lambda r: float(r["seconds_author_event_to_approval"]))
-    xs = [x_share(float(r["seconds_author_event_to_approval"])) for r in rows]
-    ys = stack(xs)
-    half = max(abs(y) for y in ys) + DOT / 2 + 4
-    dots = []
-    for r, x, y in zip(rows, xs, ys):
-        org, repo = r["repo"].split("/")
-        number = r["pr_url"].rsplit("/", 1)[1]
-        seconds = int(float(r["seconds_author_event_to_approval"]))
-        call = runs(r)[0].lower()
-        say = (f"{org}/{repo} #{number}. {seconds:,} seconds. {'Real review' if kind == 'review' else 'Author-triggered'}. "
-               f"The AI agent said {call} in all 3 runs.")
-        dots.append(f'<a class="dot {kind}" href="{html.escape(r["pr_url"])}" style="left:{x * 100:.2f}%;top:{half + y:.1f}px" '
-                    f'aria-label="{html.escape(say)}" data-say="{html.escape(say)}"></a>')
-    return (f'<div class="srow"><p class="sname">{name}</p>'
-            f'<div class="track" style="height:{2 * half:.0f}px">{"".join(dots)}</div></div>')
+def seconds(r: dict) -> float:
+    return float(r["seconds_author_event_to_approval"])
 
 
-def dot_strip(results: list[dict]) -> str:
-    timed = [r for r in results if r["seconds_author_event_to_approval"]]
+def seconds_chart(results: list[dict]) -> tuple[str, dict]:
+    """Every timed case on one log axis. Author-triggered dots are filled, real reviews hollow."""
+    timed = sorted((r for r in results if r["seconds_author_event_to_approval"]), key=seconds)
     triggered = [r for r in timed if r["group"].startswith("E")]
     reviews = [r for r in timed if r["group"][0] in "PH"]
     if any(runs(r) != [runs(r)[0]] * 3 for r in triggered + reviews):
-        raise SystemExit("the dot strip says each case got the same AI agent call in all 3 runs")
-    ticks = "".join(f'<span class="tick" style="left:{x_share(s) * 100:.2f}%">{label}</span>' for s, label in TICKS)
-    return "\n".join([dot_row(f"{len(triggered)} author-triggered approvals", "trig", triggered),
-                      dot_row(f"{len(reviews)} real reviews", "review", reviews),
-                      f'<div class="axis" aria-hidden="true">{ticks}</div>'])
+        raise SystemExit("the chart says each case got the same AI agent call in all 3 runs")
+    rows = triggered + reviews
+    rows.sort(key=seconds)
+    xs = [x_share(seconds(r)) for r in rows]
+    narrow, wide = stack(xs, NARROW), stack(xs, WIDE)
+    half_n = max(abs(y) for y in narrow) + DOT / 2 + 6
+    half_w = max(abs(y) for y in wide) + DOT / 2 + 6
+    inside = lambda r: BAND[0] <= seconds(r) <= BAND[1]
+    band = {"trig_in": sum(map(inside, triggered)), "trig": len(triggered),
+            "review_in": sum(map(inside, reviews)), "reviews": len(reviews),
+            "fastest_review": min(seconds(r) for r in reviews), "slowest_review": max(seconds(r) for r in reviews)}
+    dots = []
+    for r, x, yn, yw in zip(rows, xs, narrow, wide):
+        kind = "trig" if r["group"].startswith("E") else "review"
+        org, repo = r["repo"].split("/")
+        number = r["pr_url"].rsplit("/", 1)[1]
+        say = (f"{org}/{repo} #{number}. {int(seconds(r)):,} seconds. {'Real review' if kind == 'review' else 'Author-triggered'}. "
+               f"The AI agent said {runs(r)[0].lower()} in all 3 runs.")
+        dots.append(f'<a class="dot {kind}" href="{html.escape(r["pr_url"])}" '
+                    f'style="left:{x * 100:.2f}%;--yn:{yn:.1f}px;--yw:{yw:.1f}px;--d:{x * DROP_MS:.0f}ms" '
+                    f'aria-label="{html.escape(say)}" data-say="{html.escape(say)}"></a>')
+    left, right = x_share(BAND[0]) * 100, x_share(BAND[1]) * 100
+    ticks = "".join(f'<span class="tick" style="left:{x_share(s) * 100:.2f}%"><span class="long">{long}</span>'
+                    f'<span class="short">{short}</span></span>' for s, long, short in TICKS)
+    body = (f'<div class="secplot" style="--hn:{2 * half_n:.0f}px;--hw:{2 * half_w:.0f}px">'
+            f'<div class="band" style="left:{left:.2f}%;width:{right - left:.2f}%"></div>'
+            f'<p class="bandlabel" style="left:{left:.2f}%">{band["trig_in"]} of {band["trig"]} here'
+            f'<span>{band["review_in"]} of {band["reviews"]} real reviews</span></p>'
+            f'<div class="dots">{"".join(dots)}</div>'
+            f'<div class="axis" aria-hidden="true">{ticks}</div></div>')
+    return body, band
 
 
 CHART_NAMES = ("Normal check", "Wording rule", "60-second rule", "AI agent")  # METHOD_ROWS, in order
@@ -210,27 +225,11 @@ def hero_ticket(changes: list[dict]) -> str:
             f'</ol>{result_line("tresult")}</div>')
 
 
-def case_cards(changes: list[dict]) -> str:
-    """One card per author-triggered change. Each starts as a pass and plays to a false pass."""
-    out = []
-    for r in sorted(changes, key=lambda r: float(r["seconds_author_event_to_approval"])):
-        secs, act = int(float(r["seconds_author_event_to_approval"])), action_word(r)
-        label = (f"{pr_name(r)}. The normal check says pass. Approved {secs} seconds after the author&rsquo;s {act}. "
-                 f"False pass.")
-        out.append(f'<li class="case" data-step="3"><button type="button" class="case-btn" aria-label="{label}">'
-                   f'<span class="cref">{html.escape(pr_name(r))}</span>'
-                   f'<span class="cmid"><span class="a cpre">Approved by another account</span>'
-                   f'<span class="b cpost"><span class="csecs" data-to="{secs}">{secs:,}</span>'
-                   f'<span class="cafter">seconds after the author&rsquo;s {act}</span></span></span>'
-                   f'{result_line("cres")}</button></li>')
-    return "\n".join(out)
-
-
 def dot_grid(search: dict) -> str:
     """A canvas that page.js fills with one dot per change searched. The numbers it draws come from these attributes."""
     projects, changes, confirmed = search["projects"], search["merged_changes"], search["confirmed"]
     alt = (f"Dot grid of {changes:,} changes merged in {projects} projects. "
-           f"{confirmed} are author-triggered approvals, shown in amber. The rest are gray.")
+           f"{confirmed} are author-triggered approvals, shown in purple. The rest are gray.")
     return (f'<canvas class="dotgrid" id="dot-grid" data-total="{changes}" data-hit="{confirmed}" '
             f'role="img" aria-label="{html.escape(alt)}"></canvas>')
 
@@ -247,7 +246,7 @@ def method_svg(counts: dict, caught_of: int, reviews: int) -> str:
         last = i == len(METHOD_ROWS) - 1
         y0 = i * row_h + (10 if last else 0) + 6
         if last:
-            parts.append(f'<rect x="0" y="{y0 - 6}" width="{width}" height="{row_h - 2}" rx="6" fill="#f6f8fb"/>')
+            parts.append(f'<rect x="0" y="{y0 - 6}" width="{width}" height="{row_h - 2}" rx="6" class="hl"/>')
         weight = ' font-weight="700"' if last else ""
         wrong = f'<tspan class="wrongtext"> &#183; {flagged} wrong</tspan>' if flagged else ' &#183; 0 wrong'
         parts.append(f'<text class="mname" x="{inset}" y="{y0 + 12}"{weight}>{name}</text>'
@@ -265,32 +264,75 @@ def method_svg(counts: dict, caught_of: int, reviews: int) -> str:
             order += 1
         alt.append(f"{name} caught {caught} of {caught_of} and marked {flagged} of {reviews} real reviews wrong.")
     height = len(METHOD_ROWS) * row_h + 14
-    return (f'<svg class="chart methods-chart" viewBox="0 0 {width} {height}" role="img" aria-labelledby="methods-alt">'
+    return (f'<svg class="chart methods-chart narrow" viewBox="0 0 {width} {height}" role="img" aria-labelledby="methods-alt">'
             f'<title id="methods-alt">{" ".join(alt)}</title>{"".join(parts)}</svg>')
+
+
+def method_svg_wide(counts: dict, caught_of: int, reviews: int) -> str:
+    """The desktop method chart. Positions are in percent of the width, marks stay 22px."""
+    row_h, rad, first, step, gap = 66, 11, 20.0, 3.25, 2.5
+    parts, alt, order = [], [], 0
+    for i, ((label, _), name) in enumerate(zip(METHOD_ROWS, CHART_NAMES)):
+        caught, flagged = counts[label]
+        last = i == len(METHOD_ROWS) - 1
+        y0 = i * row_h + (12 if last else 0)
+        cy = y0 + row_h / 2
+        if last:
+            parts.append(f'<rect x="0" y="{y0 + 4}" width="100%" height="{row_h - 8}" rx="12" class="hl"/>')
+        weight = ' font-weight="700"' if last else ""
+        wrong = f'<tspan class="wrongtext">{flagged} wrong</tspan>' if flagged else "0 wrong"
+        parts.append(f'<text class="mname" x="1.2%" y="{cy - 3}"{weight}>{name}</text>'
+                     f'<text class="mcount" x="1.2%" y="{cy + 17}">{caught} of {caught_of} &#183; {wrong}</text>')
+        for k in range(caught_of):
+            cls = "hit" if k < caught else "miss"
+            delay = f' style="transition-delay:{order * 35}ms"' if cls == "hit" else ""
+            order += cls == "hit"
+            parts.append(f'<circle class="{cls}" cx="{first + k * step:.2f}%" cy="{cy}" r="{rad}"{delay}/>')
+        start_x = first + (caught_of - 1) * step + gap + step
+        for j in range(flagged):
+            parts.append(f'<svg x="{start_x + j * step:.2f}%" y="{cy - rad}" width="1" height="1" overflow="visible">'
+                         f'<rect class="wrong" x="{-rad}" y="0" width="{2 * rad}" height="{2 * rad}" rx="2" '
+                         f'style="transition-delay:{order * 35}ms"/></svg>')
+            order += 1
+        alt.append(f"{name} caught {caught} of {caught_of} and marked {flagged} of {reviews} real reviews wrong.")
+    height = len(METHOD_ROWS) * row_h + 14
+    return (f'<svg class="chart methods-chart wide" width="100%" height="{height}" role="img" aria-labelledby="methods-alt-wide">'
+            f'<title id="methods-alt-wide">{" ".join(alt)}</title>{"".join(parts)}</svg>')
 
 
 def check_chart_text(page: str, search: dict, found: dict, disputed: int) -> None:
     """The chart titles and notes state numbers. Each must match the data."""
-    wants = {"grid title": f'>{search["confirmed"]} of {search["merged_changes"]:,} changes in {search["projects"]} projects</h3>',
+    wants = {"grid title": f'>{search["confirmed"]} of {search["merged_changes"]:,} changes in {search["projects"]} projects</h2>',
              "method title": f'Who catches the {found["author_triggered"]}, and who flags real reviewers.',
-             "cases title": f'>{found["author_triggered"]} real cases like this.</h2>',
-             "cases note": f'Found in {search["merged_changes"]:,} changes from {search["projects"]} projects picked',
+
              "method note": f'It also got {found["agent_config_right"]} of {found["config"]} config cases. {disputed} are '}
     missing = [k for k, v in wants.items() if v not in page]
     if missing:
         raise SystemExit(f"index.html chart text no longer matches the data: {missing}")
 
 
-def put_marked(page: str, name: str, body: str) -> str:
-    page, n = re.subn(rf"(<!-- build:{name} -->).*?(<!-- /build:{name} -->)", lambda m: f"{m.group(1)}{body}{m.group(2)}",
+def check_seconds_title(page: str, band: dict) -> None:
+    """The title says author-triggered approvals land in seconds and real reviews take minutes to days."""
+    title = ">Author-triggered approvals land in seconds. Real reviews take minutes to days.</h2>"
+    if title not in page:
+        raise SystemExit("index.html no longer has the seconds chart title")
+    if band["trig_in"] < band["trig"] - 1 or band["review_in"] != 0 or band["slowest_review"] >= 864000 * 1.2:
+        raise SystemExit(f"the seconds chart title no longer fits the data: {band}")
+
+
+def put_into(page: str, tag: str, element_id: str, body: str) -> str:
+    """Replaces what is inside the one <tag id=element_id>. The body must not contain another </tag>."""
+    if f"</{tag}>" in body:
+        raise SystemExit(f"the content for #{element_id} contains </{tag}>")
+    page, n = re.subn(rf'(<{tag}\b[^>]*\bid="{element_id}"[^>]*>).*?(</{tag}>)', lambda m: f"{m.group(1)}{body}{m.group(2)}",
                       page, flags=re.S)
     if n != 1:
-        raise SystemExit(f"index.html needs exactly one build:{name} marker pair")
+        raise SystemExit(f'index.html needs exactly one <{tag} id="{element_id}">')
     return page
 
 
 def put(page: str, tbody_id: str, body: str) -> str:
-    pattern = rf'(<(?:tbody|div class="strip") id="{tbody_id}">).*?(</(?:tbody|div)>(?=\s*<figcaption>|\s*</table>))'
+    pattern = rf'(<tbody id="{tbody_id}">).*?(</tbody>)'
     page, n = re.subn(pattern, lambda m: f"{m.group(1)}\n{body}\n{m.group(2)}", page, flags=re.S)
     if n != 1:
         raise SystemExit(f'index.html needs exactly one <tbody id="{tbody_id}">')
@@ -309,16 +351,18 @@ def main() -> None:
         page = f.read()
     check_links(page, results)
     page = put(put(page, "method-rows", table), "change-rows", change_rows(changes))
-    page = put(page, "dot-strip", dot_strip(results))
     search = read_json("search_totals.json")
     if search["confirmed"] != found["author_triggered"]:
         raise SystemExit(f"the search confirmed {search['confirmed']}, results.csv has {found['author_triggered']} author-triggered")
     disputed = sum(r["note"].startswith("disputed") for r in results)
     check_chart_text(page, search, found, disputed)
-    page = put_marked(page, "dotgrid", dot_grid(search))
-    page = put_marked(page, "hero", hero_ticket(changes))
-    page = put_marked(page, "cards", case_cards(changes))
-    page = put_marked(page, "methods", method_svg(counts, found["author_triggered"], found["real_reviews"]))
+    chart, band = seconds_chart(results)
+    check_seconds_title(page, band)
+    page = put_into(page, "figure", "seconds-chart", chart)
+    page = put_into(page, "div", "grid-box", dot_grid(search))
+    page = put_into(page, "aside", "hero-visual", hero_ticket(changes))
+    page = put_into(page, "div", "methods-box", method_svg(counts, found["author_triggered"], found["real_reviews"]) +
+                    method_svg_wide(counts, found["author_triggered"], found["real_reviews"]))
     with open("index.html", "w") as f:
         f.write(page)
     print(f"index.html: {len(changes)} changes, method table {counts}")
