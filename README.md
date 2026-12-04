@@ -33,10 +33,12 @@ The labels come from workflow files and run timing that a reviewer of the pull r
 does not see. An agent under test should get only the pull request evidence below.
 
 - `results.csv` gives each case's call from every method in the study, with the AI agent's reasons. Accounts are shown as roles.
-- `featured_case.json` holds the change record the page opens on, with its events.
+- `featured_case.json` holds PR #106's change record in ticket form, with its events.
+- `author_triggered.csv` lists the 17 author-triggered changes shown on the page: approval time, what the author did, and seconds to the approval.
+- `img/` holds logged-out screenshots of PR #106 and its approving workflow at the merge commit. Account names and avatars are blurred, and the secret name is shown as `[person]_TOKEN`.
 - `prompt.md` is the AI agent's prompt, verbatim.
 - `FREEZE.md` lists when `cases.json` and `cases_hard.json` were frozen, with their hashes.
-- `index.html` is a one-file page built from these two files by `build_page.py`. It is served at https://shivanij1203.github.io/approval-source-check/.
+- `index.html` is the page, built from `results.csv`, `featured_case.json` and `author_triggered.csv` by `build_page.py`. It is served at https://shivanij1203.github.io/approval-source-check/.
 
 No file here holds an account name. The pull request links lead to GitHub pages that do.
 

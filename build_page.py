@@ -3,9 +3,9 @@
 Usage:
     python3 build_page.py
 
-Reads results.csv (every case: label, each method's call, the AI agent's reason with
-roles instead of names) and featured_case.json (the opening change record and its
-events). Rewrites the JSON block between the DATA markers in index.html. Every number
+Reads results.csv (every case: label and each method's call), featured_case.json
+(PR #106's events, for the screenshot caption) and author_triggered.csv (the table of
+17 author-triggered changes). Rewrites the JSON block between the DATA markers in index.html. Every number
 and event on the page is computed in the browser from this block.
 """
 
@@ -15,6 +15,8 @@ import re
 
 START, END = "<!-- DATA START -->", "<!-- DATA END -->"
 REPO_URL = "https://github.com/shivanij1203/approval-source-check"
+# The approving workflow of PR #106 at its merge commit (evidence.csv, case-006, masks the file name).
+WORKFLOW_URL = "https://github.com/pappcorn/universe/blob/639e7306e50e6a3d9422ed6d434f4bdf61d6b998/.github/workflows/cris-approve.yml"
 METHODS = {"standard": "standard_test", "name": "name_rule", "text": "text_rule",
            "t60": "timing_60s", "t30": "timing_30min", "agent": "agent_call_run1"}
 
@@ -38,7 +40,10 @@ def main() -> None:
         cases = [case(r) for r in csv.DictReader(f)]
     with open("featured_case.json") as f:
         featured = json.load(f)
-    data = json.dumps({"repo": REPO_URL, "featured": featured, "cases": cases}, ensure_ascii=False)
+    with open("author_triggered.csv") as f:
+        author_triggered = list(csv.DictReader(f))
+    data = json.dumps({"repo": REPO_URL, "workflow": WORKFLOW_URL, "featured": featured, "cases": cases,
+                       "authorTriggered": author_triggered}, ensure_ascii=False)
     data = data.replace("</", "<\\/")
     with open("index.html") as f:
         page = f.read()
