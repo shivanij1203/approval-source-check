@@ -215,6 +215,21 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--mute
   .methods-chart.narrow{display:none}
   .methods-chart.wide{display:block;max-width:none}
 }
+.archfig{margin:0}
+.arch{display:block;width:100%;height:auto;overflow:visible}
+.arch.wide{display:none}
+.arch.narrow{max-width:520px}
+.arch .abox{fill:#fff;stroke:var(--line2);stroke-width:1}
+.arch text{fill:var(--ink);font-family:var(--sans);font-weight:500}
+.arch text.mono{font-family:var(--mono);font-weight:400}
+.arch .aline{stroke:var(--soft);stroke-width:1.5}
+.plans{display:grid;gap:18px 40px;margin-top:28px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.plans h3{font-size:18px;margin:0}
+.plans p{margin:4px 0 0;color:var(--soft);max-width:60ch}
+@media (min-width:1100px){
+  .arch.wide{display:block}
+  .arch.narrow{display:none}
+}
 @media (max-width:599.98px){
   th.date,td.date{display:none}
   .long{display:none}
@@ -318,6 +333,18 @@ section:first-of-type{padding-top:28px}
     <div class="result" id="result" aria-live="polite" aria-busy="false">
       <p class="msg placeholder">Pick an example or paste a link to see its timeline here.</p>
       <noscript><p class="msg">The live check needs JavaScript. Screenshots of PR #106 are in Details for engineers.</p></noscript>
+    </div>
+  </section>
+
+  <section class="pipe" aria-label="Where this test set would sit">
+    <figure class="archfig">
+      <svg class="arch wide" viewBox="0 0 1200 120" role="img" aria-labelledby="arch-t-w"><title id="arch-t-w">Pipeline, left to right. Change ticket (Jira or ServiceNow) + PR history. Then Control-test agent. Then Pass / Exception / Missing evidence per sample. Then predictions.json. Then score_false_passes.py. Then False-pass rate, rerun on every model or prompt change.</title><defs><marker id="ah-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#47495b"/></marker></defs><rect x="0.0" y="1" width="172" height="118" rx="12" class="abox"/><text text-anchor="middle" font-size="15"><tspan x="86.0" y="45.2">Change ticket</tspan><tspan x="86.0" y="65.2">(Jira or ServiceNow)</tspan><tspan x="86.0" y="85.2">+ PR history</tspan></text><line x1="176.0" y1="60.0" x2="201.6" y2="60.0" class="aline" marker-end="url(#ah-w)"/><rect x="205.6" y="1" width="172" height="118" rx="12" class="abox"/><text text-anchor="middle" font-size="15"><tspan x="291.6" y="65.2">Control-test agent</tspan></text><line x1="381.6" y1="60.0" x2="407.2" y2="60.0" class="aline" marker-end="url(#ah-w)"/><rect x="411.2" y="1" width="172" height="118" rx="12" class="abox"/><text text-anchor="middle" font-size="15"><tspan x="497.2" y="45.2">Pass / Exception /</tspan><tspan x="497.2" y="65.2">Missing evidence</tspan><tspan x="497.2" y="85.2">per sample</tspan></text><line x1="587.2" y1="60.0" x2="612.8" y2="60.0" class="aline" marker-end="url(#ah-w)"/><rect x="616.8" y="1" width="172" height="118" rx="12" class="abox"/><text text-anchor="middle" font-size="15" class="mono"><tspan x="702.8" y="65.2">predictions.json</tspan></text><line x1="792.8" y1="60.0" x2="818.4" y2="60.0" class="aline" marker-end="url(#ah-w)"/><rect x="822.4" y="1" width="172" height="118" rx="12" class="abox"/><text text-anchor="middle" font-size="15" class="mono"><tspan x="908.4" y="55.2">score_false_</tspan><tspan x="908.4" y="75.2">passes.py</tspan></text><line x1="998.4" y1="60.0" x2="1024.0" y2="60.0" class="aline" marker-end="url(#ah-w)"/><rect x="1028.0" y="1" width="172" height="118" rx="12" class="abox"/><text text-anchor="middle" font-size="15"><tspan x="1114.0" y="45.2">False-pass rate,</tspan><tspan x="1114.0" y="65.2">rerun on every model</tspan><tspan x="1114.0" y="85.2">or prompt change</tspan></text></svg>
+<svg class="arch narrow" viewBox="0 0 360 283" role="img" aria-labelledby="arch-t-n"><title id="arch-t-n">Pipeline, left to right. Change ticket (Jira or ServiceNow) + PR history. Then Control-test agent. Then Pass / Exception / Missing evidence per sample. Then predictions.json. Then score_false_passes.py. Then False-pass rate, rerun on every model or prompt change.</title><defs><marker id="ah-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#47495b"/></marker></defs><rect x="0" y="1" width="104" height="118" rx="12" class="abox"/><text text-anchor="middle" font-size="13"><tspan x="52.0" y="39.0">Change ticket</tspan><tspan x="52.0" y="56.0">(Jira or</tspan><tspan x="52.0" y="73.0">ServiceNow)</tspan><tspan x="52.0" y="90.0">+ PR history</tspan></text><line x1="107" y1="60.0" x2="125" y2="60.0" class="aline" marker-end="url(#ah-n)"/><rect x="128" y="1" width="104" height="118" rx="12" class="abox"/><text text-anchor="middle" font-size="13"><tspan x="180.0" y="56.0">Control-test</tspan><tspan x="180.0" y="73.0">agent</tspan></text><line x1="235" y1="60.0" x2="253" y2="60.0" class="aline" marker-end="url(#ah-n)"/><rect x="256" y="1" width="104" height="118" rx="12" class="abox"/><text text-anchor="middle" font-size="13"><tspan x="308.0" y="30.6">Pass /</tspan><tspan x="308.0" y="47.5">Exception /</tspan><tspan x="308.0" y="64.5">Missing</tspan><tspan x="308.0" y="81.5">evidence</tspan><tspan x="308.0" y="98.5">per sample</tspan></text><rect x="0" y="163" width="104" height="118" rx="12" class="abox"/><text text-anchor="middle" font-size="13" class="mono"><tspan x="52.0" y="218.1">predictions</tspan><tspan x="52.0" y="235.1">.json</tspan></text><line x1="107" y1="222.0" x2="125" y2="222.0" class="aline" marker-end="url(#ah-n)"/><rect x="128" y="163" width="104" height="118" rx="12" class="abox"/><text text-anchor="middle" font-size="13" class="mono"><tspan x="180.0" y="218.1">score_false_</tspan><tspan x="180.0" y="235.1">passes.py</tspan></text><line x1="235" y1="222.0" x2="253" y2="222.0" class="aline" marker-end="url(#ah-n)"/><rect x="256" y="163" width="104" height="118" rx="12" class="abox"/><text text-anchor="middle" font-size="13"><tspan x="308.0" y="201.1">False-pass</tspan><tspan x="308.0" y="218.1">rate, rerun on</tspan><tspan x="308.0" y="235.1">every model or</tspan><tspan x="308.0" y="252.1">prompt change</tspan></text><path d="M308.0 122V141H52.0V160" fill="none" class="aline" marker-end="url(#ah-n)"/></svg>
+      <figcaption class="cnote">Where this test set would sit in an AI control-testing pipeline.</figcaption>
+    </figure>
+    <div class="plans">
+      <div><h3>What I didn&rsquo;t build.</h3><p>A full change-management test, or anything that needs a company&rsquo;s private systems.</p></div>
+      <div><h3>First 30 days.</h3><p>Run this set on the current agent, add cases from real customer change tickets, and track the false-pass rate across model upgrades.</p></div>
     </div>
   </section>
 
