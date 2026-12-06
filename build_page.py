@@ -114,7 +114,7 @@ LOG_MAX = 6  # the axis runs from 1 second to 10**6 seconds, about 12 days
 TICKS = ((1, "1 s", "1 s"), (10, "10 s", "10 s"), (60, "1 min", "1 m"), (3600, "1 hour", "1 h"),
          (86400, "1 day", "1 d"), (864000, "10 days", "10 d"))
 BAND = (5, 15)  # seconds, the shaded band
-LABEL_ZONE, DROP_MS = 54, 1400  # px above the dots for the band label; ms for the left to right drop
+LABEL_ZONE, DROP_MS = 54, 1300  # px above the dots for the band label; ms for the whole left to right drop
 
 
 def x_share(seconds: float) -> float:
@@ -157,14 +157,14 @@ def seconds_chart(results: list[dict]) -> tuple[str, dict]:
             "review_in": sum(map(inside, reviews)), "reviews": len(reviews),
             "fastest_review": min(seconds(r) for r in reviews), "slowest_review": max(seconds(r) for r in reviews)}
     dots = []
-    for r, x, yn, yw in zip(rows, xs, narrow, wide):
+    for i, (r, x, yn, yw) in enumerate(zip(rows, xs, narrow, wide)):
         kind = "trig" if r["group"].startswith("E") else "review"
         org, repo = r["repo"].split("/")
         number = r["pr_url"].rsplit("/", 1)[1]
         say = (f"{org}/{repo} #{number}. {int(seconds(r)):,} seconds. {'Real review' if kind == 'review' else 'Author-triggered'}. "
                f"The AI agent said {runs(r)[0].lower()} in all 3 runs.")
         dots.append(f'<a class="dot {kind}" href="{html.escape(r["pr_url"])}" '
-                    f'style="left:{x * 100:.2f}%;--yn:{yn:.1f}px;--yw:{yw:.1f}px;--d:{x * DROP_MS:.0f}ms" '
+                    f'style="left:{x * 100:.2f}%;--yn:{yn:.1f}px;--yw:{yw:.1f}px;--d:{i * DROP_MS / len(rows):.0f}ms" '
                     f'aria-label="{html.escape(say)}" data-say="{html.escape(say)}"></a>')
     left, right = x_share(BAND[0]) * 100, x_share(BAND[1]) * 100
     ticks = "".join(f'<span class="tick" style="left:{x_share(s) * 100:.2f}%"><span class="long">{long}</span>'
@@ -254,13 +254,13 @@ def method_svg(counts: dict, caught_of: int, reviews: int) -> str:
         cy = y0 + 28
         for k in range(caught_of):
             cls = "hit" if k < caught else "miss"
-            delay = f' style="transition-delay:{order * 35}ms"' if cls == "hit" else ""
+            delay = f' style="transition-delay:{order * 22}ms"' if cls == "hit" else ""
             order += cls == "hit"
             parts.append(f'<circle class="{cls}" cx="{inset + k * step + step / 2:.1f}" cy="{cy}" r="{rad}"{delay}/>')
         start = inset + caught_of * step + 8
         for j in range(flagged):
             parts.append(f'<rect class="wrong" x="{start + j * step + step / 2 - rad:.1f}" y="{cy - rad:.1f}" width="{2 * rad:.1f}" '
-                         f'height="{2 * rad:.1f}" rx="1" style="transition-delay:{order * 35}ms"/>')
+                         f'height="{2 * rad:.1f}" rx="1" style="transition-delay:{order * 22}ms"/>')
             order += 1
         alt.append(f"{name} caught {caught} of {caught_of} and marked {flagged} of {reviews} real reviews wrong.")
     height = len(METHOD_ROWS) * row_h + 14
@@ -285,14 +285,14 @@ def method_svg_wide(counts: dict, caught_of: int, reviews: int) -> str:
                      f'<text class="mcount" x="1.2%" y="{cy + 17}">{caught} of {caught_of} &#183; {wrong}</text>')
         for k in range(caught_of):
             cls = "hit" if k < caught else "miss"
-            delay = f' style="transition-delay:{order * 35}ms"' if cls == "hit" else ""
+            delay = f' style="transition-delay:{order * 22}ms"' if cls == "hit" else ""
             order += cls == "hit"
             parts.append(f'<circle class="{cls}" cx="{first + k * step:.2f}%" cy="{cy}" r="{rad}"{delay}/>')
         start_x = first + (caught_of - 1) * step + gap + step
         for j in range(flagged):
             parts.append(f'<svg x="{start_x + j * step:.2f}%" y="{cy - rad}" width="1" height="1" overflow="visible">'
                          f'<rect class="wrong" x="{-rad}" y="0" width="{2 * rad}" height="{2 * rad}" rx="2" '
-                         f'style="transition-delay:{order * 35}ms"/></svg>')
+                         f'style="transition-delay:{order * 22}ms"/></svg>')
             order += 1
         alt.append(f"{name} caught {caught} of {caught_of} and marked {flagged} of {reviews} real reviews wrong.")
     height = len(METHOD_ROWS) * row_h + 14
