@@ -291,7 +291,8 @@
     run(input.value, true);
   });
   Array.prototype.forEach.call(document.querySelectorAll("[data-pr]"), function (b) {
-    b.addEventListener("click", function () {
+    b.addEventListener("click", function (e) {
+      e.preventDefault();
       input.value = b.getAttribute("data-pr");
       run(input.value, true);
     });

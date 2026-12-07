@@ -1,13 +1,12 @@
-"""Write the page's two tables into index.html as static HTML, computed from the data files.
+"""Write the page's seconds chart and tables into index.html as static HTML, computed from the data files.
 
 Usage:
     python3 build_page.py
 
 Reads author_triggered.csv (the 17 author-triggered changes), results.csv (every
-method's call on every case) and search_totals.json (the repo search's totals). Writes the
-dot grid's numbers and draws the method chart as inline SVG. Replaces the rows of <tbody id="method-rows"> and
-<tbody id="change-rows"> in index.html, and fails if a number or link the page's text
-states no longer matches the data.
+method's call on every case) and search_totals.json (the repo search's totals). Draws the seconds chart and
+replaces the rows of <tbody id="method-rows">, <tbody id="method-rows-main"> and <tbody id="change-rows"> in
+index.html, and fails if a number or link the page's text states no longer matches the data.
 """
 
 import csv
@@ -15,7 +14,6 @@ import html
 import json
 import math
 import re
-from datetime import datetime, timedelta
 
 # Rows of the method table: label on the page, and how a method's call is read from results.csv.
 METHOD_ROWS = (
@@ -113,8 +111,7 @@ NARROW, WIDE = 330, 1000  # px, the track widths the two stackings are made for;
 LOG_MAX = 6  # the axis runs from 1 second to 10**6 seconds, about 12 days
 TICKS = ((1, "1 s", "1 s"), (10, "10 s", "10 s"), (60, "1 min", "1 m"), (3600, "1 hour", "1 h"),
          (86400, "1 day", "1 d"), (864000, "10 days", "10 d"))
-BAND = (5, 15)  # seconds, the shaded band
-LABEL_ZONE, DROP_MS = 54, 1300  # px above the dots for the band label; ms for the whole left to right drop
+BAND = (5, 15)  # seconds, the range the bracket under the dots marks
 
 
 def x_share(seconds: float) -> float:
@@ -157,152 +154,41 @@ def seconds_chart(results: list[dict]) -> tuple[str, dict]:
             "review_in": sum(map(inside, reviews)), "reviews": len(reviews),
             "fastest_review": min(seconds(r) for r in reviews), "slowest_review": max(seconds(r) for r in reviews)}
     dots = []
-    for i, (r, x, yn, yw) in enumerate(zip(rows, xs, narrow, wide)):
+    for r, x, yn, yw in zip(rows, xs, narrow, wide):
         kind = "trig" if r["group"].startswith("E") else "review"
         org, repo = r["repo"].split("/")
         number = r["pr_url"].rsplit("/", 1)[1]
         say = (f"{org}/{repo} #{number}. {int(seconds(r)):,} seconds. {'Real review' if kind == 'review' else 'Author-triggered'}. "
                f"The AI agent said {runs(r)[0].lower()} in all 3 runs.")
         dots.append(f'<a class="dot {kind}" href="{html.escape(r["pr_url"])}" '
-                    f'style="left:{x * 100:.2f}%;--yn:{yn:.1f}px;--yw:{yw:.1f}px;--d:{i * DROP_MS / len(rows):.0f}ms" '
+                    f'style="left:{x * 100:.2f}%;--yn:{yn:.1f}px;--yw:{yw:.1f}px" '
                     f'aria-label="{html.escape(say)}" data-say="{html.escape(say)}"></a>')
     left, right = x_share(BAND[0]) * 100, x_share(BAND[1]) * 100
     ticks = "".join(f'<span class="tick" style="left:{x_share(s) * 100:.2f}%"><span class="long">{long}</span>'
                     f'<span class="short">{short}</span></span>' for s, long, short in TICKS)
     body = (f'<div class="secplot" style="--hn:{2 * half_n:.0f}px;--hw:{2 * half_w:.0f}px">'
-            f'<div class="band" style="left:{left:.2f}%;width:{right - left:.2f}%"></div>'
-            f'<p class="bandlabel" style="left:{left:.2f}%">{band["trig_in"]} of {band["trig"]} here'
-            f'<span>{band["review_in"]} of {band["reviews"]} real reviews</span></p>'
             f'<div class="dots">{"".join(dots)}</div>'
+            f'<div class="bracket" style="left:{left:.2f}%;width:{right - left:.2f}%">'
+            f'<span>{band["trig_in"]} of {band["trig"]}</span></div>'
             f'<div class="axis" aria-hidden="true">{ticks}</div></div>')
     return body, band
 
 
-CHART_NAMES = ("Normal check", "Wording rule", "60-second rule", "AI agent")  # METHOD_ROWS, in order
 FEATURED = "https://github.com/pappcorn/universe/pull/106"
-PASS_ICON = ('<svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" '
-             'stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>')
-FAIL_ICON = ('<svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" fill="none" '
-             'stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>')
 
 
-def action_word(r: dict) -> str:
-    return "label" if "label" in r["author_action"] else "comment"
-
-
-def pr_name(r: dict) -> str:
-    return f'{r["repo"]} #{r["pr_url"].rsplit("/", 1)[1]}'
-
-
-def result_line(cls: str) -> str:
-    return (f'<span class="{cls}"><span class="a pass">{PASS_ICON}PASS</span>'
-            f'<span class="b false">{FAIL_ICON}FALSE PASS</span></span>')
-
-
-def hero_ticket(changes: list[dict]) -> str:
-    """The first screen: one real change, first as the normal check sees it, then as it happened."""
+def check_hero_caption(page: str, changes: list[dict]) -> None:
+    """The first screen's caption states the seconds from PR #106's label to its approval."""
     r = next(r for r in changes if r["pr_url"] == FEATURED)
     secs = int(float(r["seconds_author_event_to_approval"]))
-    approved = datetime.fromisoformat(r["approved_at"].replace("Z", "+00:00"))
-    started = approved - timedelta(seconds=secs)
-    act = action_word(r)
-    doing = "adds a label" if act == "label" else "comments LGTM"
-    summary = (f"{pr_name(r)}. The normal check says pass. The author {doing.replace('adds', 'added').replace('comments', 'commented')} "
-               f"at {started:%H:%M:%S} UTC. {secs} seconds later another account approved. "
-               f"The author&rsquo;s {act} set off the approval, so the pass is false.")
-    return (f'<p class="vh">{summary}</p>'
-            f'<div class="ticket" id="ticket" data-step="4" aria-hidden="true">'
-            f'<p class="tstate"><span class="a">What the normal check sees</span><span class="b">What actually happened</span></p>'
-            f'<dl class="tfields">'
-            f'<div><dt>Change</dt><dd>{html.escape(pr_name(r))}</dd></div>'
-            f'<div><dt>Requested by</dt><dd>The author</dd></div>'
-            f'<div class="who"><dt>Approved by</dt><dd><span class="a">Someone else</span>'
-            f'<span class="b">Another account, set off by the author</span></dd></div></dl>'
-            f'<ol class="tsteps">'
-            f'<li class="s1"><span class="mk act"></span><span class="tw">The author {doing}</span><span class="tt">{started:%H:%M:%S}</span></li>'
-            f'<li class="s2"><span class="big" data-to="{secs}">{secs}</span><span class="unit">seconds</span></li>'
-            f'<li class="s3"><span class="mk appr"></span><span class="tw">Another account approves</span><span class="tt">{approved:%H:%M:%S}</span></li>'
-            f'</ol>{result_line("tresult")}</div>')
-
-
-def dot_grid(search: dict) -> str:
-    """A canvas that page.js fills with one dot per change searched. The numbers it draws come from these attributes."""
-    projects, changes, confirmed = search["projects"], search["merged_changes"], search["confirmed"]
-    alt = (f"Dot grid of {changes:,} changes merged in {projects} projects. "
-           f"{confirmed} are author-triggered approvals, shown in purple. The rest are gray.")
-    return (f'<canvas class="dotgrid" id="dot-grid" data-total="{changes}" data-hit="{confirmed}" '
-            f'role="img" aria-label="{html.escape(alt)}"></canvas>')
-
-
-def method_svg(counts: dict, caught_of: int, reviews: int) -> str:
-    """One row per method. A circle per author-triggered change, filled when caught, then a red square per real review flagged."""
-    step, rad, inset, row_h = 14, 5.2, 8, 50
-    most_flagged = max(f for _, f in counts.values())
-    width = max(360, inset * 2 + caught_of * step + 8 + most_flagged * step)
-    parts, alt = [], []
-    order = 0
-    for i, ((label, _), name) in enumerate(zip(METHOD_ROWS, CHART_NAMES)):
-        caught, flagged = counts[label]
-        last = i == len(METHOD_ROWS) - 1
-        y0 = i * row_h + (10 if last else 0) + 6
-        if last:
-            parts.append(f'<rect x="0" y="{y0 - 6}" width="{width}" height="{row_h - 2}" rx="6" class="hl"/>')
-        weight = ' font-weight="700"' if last else ""
-        flag_text = f'<tspan class="flagtext"> &#183; {flagged} real reviews flagged</tspan>' if flagged else ' &#183; 0 real reviews flagged'
-        parts.append(f'<text class="mname" x="{inset}" y="{y0 + 12}"{weight}>{name}</text>'
-                     f'<text class="mcount" x="{width - inset}" y="{y0 + 12}" text-anchor="end"{weight}>{caught} of {caught_of}{flag_text}</text>')
-        cy = y0 + 28
-        for k in range(caught_of):
-            cls = "hit" if k < caught else "miss"
-            delay = f' style="transition-delay:{order * 22}ms"' if cls == "hit" else ""
-            order += cls == "hit"
-            parts.append(f'<circle class="{cls}" cx="{inset + k * step + step / 2:.1f}" cy="{cy}" r="{rad}"{delay}/>')
-        start = inset + caught_of * step + 8
-        for j in range(flagged):
-            parts.append(f'<rect class="flag" x="{start + j * step + step / 2 - rad:.1f}" y="{cy - rad:.1f}" width="{2 * rad:.1f}" '
-                         f'height="{2 * rad:.1f}" rx="1" style="transition-delay:{order * 22}ms"/>')
-            order += 1
-        alt.append(f"{name} caught {caught} of {caught_of} and flagged {flagged} of {reviews} real reviews.")
-    height = len(METHOD_ROWS) * row_h + 14
-    return (f'<svg class="chart methods-chart narrow" viewBox="0 0 {width} {height}" role="img" aria-labelledby="methods-alt">'
-            f'<title id="methods-alt">{" ".join(alt)}</title>{"".join(parts)}</svg>')
-
-
-def method_svg_wide(counts: dict, caught_of: int, reviews: int) -> str:
-    """The desktop method chart. Positions are in percent of the width, marks stay 22px."""
-    row_h, rad, first, step, gap = 66, 11, 26.0, 2.95, 2.5
-    parts, alt, order = [], [], 0
-    for i, ((label, _), name) in enumerate(zip(METHOD_ROWS, CHART_NAMES)):
-        caught, flagged = counts[label]
-        last = i == len(METHOD_ROWS) - 1
-        y0 = i * row_h + (12 if last else 0)
-        cy = y0 + row_h / 2
-        if last:
-            parts.append(f'<rect x="0" y="{y0 + 4}" width="100%" height="{row_h - 8}" rx="12" class="hl"/>')
-        weight = ' font-weight="700"' if last else ""
-        flag_text = f'<tspan class="flagtext">{flagged} real reviews flagged</tspan>' if flagged else "0 real reviews flagged"
-        parts.append(f'<text class="mname" x="1.2%" y="{cy - 3}"{weight}>{name}</text>'
-                     f'<text class="mcount" x="1.2%" y="{cy + 17}">{caught} of {caught_of} &#183; {flag_text}</text>')
-        for k in range(caught_of):
-            cls = "hit" if k < caught else "miss"
-            delay = f' style="transition-delay:{order * 22}ms"' if cls == "hit" else ""
-            order += cls == "hit"
-            parts.append(f'<circle class="{cls}" cx="{first + k * step:.2f}%" cy="{cy}" r="{rad}"{delay}/>')
-        start_x = first + (caught_of - 1) * step + gap + step
-        for j in range(flagged):
-            parts.append(f'<svg x="{start_x + j * step:.2f}%" y="{cy - rad}" width="1" height="1" overflow="visible">'
-                         f'<rect class="flag" x="{-rad}" y="0" width="{2 * rad}" height="{2 * rad}" rx="2" '
-                         f'style="transition-delay:{order * 22}ms"/></svg>')
-            order += 1
-        alt.append(f"{name} caught {caught} of {caught_of} and flagged {flagged} of {reviews} real reviews.")
-    height = len(METHOD_ROWS) * row_h + 14
-    return (f'<svg class="chart methods-chart wide" width="100%" height="{height}" role="img" aria-labelledby="methods-alt-wide">'
-            f'<title id="methods-alt-wide">{" ".join(alt)}</title>{"".join(parts)}</svg>')
+    caption = f"PR #106. The author&rsquo;s label, then the approval {secs} seconds later. Names blurred."
+    if "label" not in r["author_action"] or caption not in page:
+        raise SystemExit(f"the first screen's caption no longer matches PR #106 ({secs} seconds after a {r['author_action']})")
 
 
 def check_chart_text(page: str, search: dict, found: dict, disputed: int) -> None:
     """The chart titles and notes state numbers. Each must match the data."""
-    wants = {"grid title": f'>{search["confirmed"]} of {search["merged_changes"]:,} changes in {search["projects"]} projects</h2>',
+    wants = {"search note": f'These {search["confirmed"]} came from {search["merged_changes"]:,} changes in {search["projects"]} projects I picked',
              "method title": f'Who catches the {found["author_triggered"]}, and who flags real reviewers.',
 
              "method note": f'It also got {found["agent_config_right"]} of {found["config"]} config cases. {disputed} are '}
@@ -350,7 +236,7 @@ def main() -> None:
     with open("index.html") as f:
         page = f.read()
     check_links(page, results)
-    page = put(put(page, "method-rows", table), "change-rows", change_rows(changes))
+    page = put(put(put(page, "method-rows", table), "method-rows-main", table), "change-rows", change_rows(changes))
     search = read_json("search_totals.json")
     if search["confirmed"] != found["author_triggered"]:
         raise SystemExit(f"the search confirmed {search['confirmed']}, results.csv has {found['author_triggered']} author-triggered")
@@ -358,11 +244,8 @@ def main() -> None:
     check_chart_text(page, search, found, disputed)
     chart, band = seconds_chart(results)
     check_seconds_title(page, band)
+    check_hero_caption(page, changes)
     page = put_into(page, "figure", "seconds-chart", chart)
-    page = put_into(page, "div", "grid-box", dot_grid(search))
-    page = put_into(page, "aside", "hero-visual", hero_ticket(changes))
-    page = put_into(page, "div", "methods-box", method_svg(counts, found["author_triggered"], found["real_reviews"]) +
-                    method_svg_wide(counts, found["author_triggered"], found["real_reviews"]))
     with open("index.html", "w") as f:
         f.write(page)
     print(f"index.html: {len(changes)} changes, method table {counts}")
