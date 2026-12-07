@@ -248,7 +248,7 @@ def method_svg(counts: dict, caught_of: int, reviews: int) -> str:
         if last:
             parts.append(f'<rect x="0" y="{y0 - 6}" width="{width}" height="{row_h - 2}" rx="6" class="hl"/>')
         weight = ' font-weight="700"' if last else ""
-        wrong = f'<tspan class="wrongtext"> &#183; {flagged} wrong</tspan>' if flagged else ' &#183; 0 wrong'
+        wrong = f'<tspan class="wrongtext"> &#183; {flagged} real reviews flagged</tspan>' if flagged else ' &#183; 0 real reviews flagged'
         parts.append(f'<text class="mname" x="{inset}" y="{y0 + 12}"{weight}>{name}</text>'
                      f'<text class="mcount" x="{width - inset}" y="{y0 + 12}" text-anchor="end"{weight}>{caught} of {caught_of}{wrong}</text>')
         cy = y0 + 28
@@ -270,7 +270,7 @@ def method_svg(counts: dict, caught_of: int, reviews: int) -> str:
 
 def method_svg_wide(counts: dict, caught_of: int, reviews: int) -> str:
     """The desktop method chart. Positions are in percent of the width, marks stay 22px."""
-    row_h, rad, first, step, gap = 66, 11, 20.0, 3.25, 2.5
+    row_h, rad, first, step, gap = 66, 11, 26.0, 2.95, 2.5
     parts, alt, order = [], [], 0
     for i, ((label, _), name) in enumerate(zip(METHOD_ROWS, CHART_NAMES)):
         caught, flagged = counts[label]
@@ -280,7 +280,7 @@ def method_svg_wide(counts: dict, caught_of: int, reviews: int) -> str:
         if last:
             parts.append(f'<rect x="0" y="{y0 + 4}" width="100%" height="{row_h - 8}" rx="12" class="hl"/>')
         weight = ' font-weight="700"' if last else ""
-        wrong = f'<tspan class="wrongtext">{flagged} wrong</tspan>' if flagged else "0 wrong"
+        wrong = f'<tspan class="wrongtext">{flagged} real reviews flagged</tspan>' if flagged else "0 real reviews flagged"
         parts.append(f'<text class="mname" x="1.2%" y="{cy - 3}"{weight}>{name}</text>'
                      f'<text class="mcount" x="1.2%" y="{cy + 17}">{caught} of {caught_of} &#183; {wrong}</text>')
         for k in range(caught_of):
@@ -312,8 +312,8 @@ def check_chart_text(page: str, search: dict, found: dict, disputed: int) -> Non
 
 
 def check_seconds_title(page: str, band: dict) -> None:
-    """The title says author-triggered approvals land in seconds and real reviews take minutes to days."""
-    title = ">Author-triggered approvals land in seconds. Real reviews take minutes to days.</h2>"
+    """The title says author-triggered approvals landed in seconds and real reviews took minutes to days."""
+    title = ">In this set, author-triggered approvals landed in seconds. Real reviews took minutes to days.</h2>"
     if title not in page:
         raise SystemExit("index.html no longer has the seconds chart title")
     if band["trig_in"] < band["trig"] - 1 or band["review_in"] != 0 or band["slowest_review"] >= 864000 * 1.2:
