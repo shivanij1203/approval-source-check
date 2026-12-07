@@ -227,10 +227,17 @@
     try { localStorage.setItem(key, JSON.stringify({ at: Date.now(), html: html })); } catch (e) { /* storage full or off */ }
   }
 
+  /* Marks the result as shown and tells the page which PR it was, so the case view can point to it. */
+  function finished() {
+    result.setAttribute("data-played", "true");
+    var link = result.querySelector(".which a");
+    if (link) document.dispatchEvent(new CustomEvent("pr-checked", { detail: { url: link.href } }));
+  }
+
   /* Shows the timeline rows one after another. Every gap counts up in about 1.5 seconds. */
   function play(mine) {
     var rows = result.querySelectorAll(".tl > li");
-    if (!rows.length || matchMedia("(prefers-reduced-motion: reduce)").matches) { result.setAttribute("data-played", "true"); return; }
+    if (!rows.length || matchMedia("(prefers-reduced-motion: reduce)").matches) { finished(); return; }
     result.setAttribute("data-played", "false");
     var steps = Array.prototype.slice.call(rows).concat(Array.prototype.slice.call(result.querySelectorAll(".verdict, .after")));
     steps.forEach(function (el) { el.classList.add("step", "wait"); });
@@ -238,7 +245,7 @@
     function live() { return mine === current; }
     function next() {
       if (!live()) return;
-      if (i >= steps.length) { result.setAttribute("data-played", "true"); return; }
+      if (i >= steps.length) { finished(); return; }
       var el = steps[i++];
       el.classList.remove("wait");
       if (secs && el.contains(secs)) { count(secs, next); return; }

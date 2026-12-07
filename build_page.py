@@ -26,6 +26,10 @@ METHOD_ROWS = (
 STATED = {"test_set": 87, "author_triggered": 17, "agent_caught": 17, "within_a_minute": 16,
           "real_reviews": 60, "ordinary_reviews": 40, "fast_reviews": 20, "agent_flagged": 0,
           "config": 10, "agent_config_right": 8, "wording_flagged": 3}
+# Scene 2's tabs, in METHOD_ROWS order, with the (caught of 17, flagged of 60) each tab shows.
+TAB_NAMES = ("Standard check", "Wording rule", "60-second rule", "AI agent")
+STATED_TABS = ((0, 0), (17, 3), (16, 6), (17, 0))
+LANES = {"E": "E", "P": "R", "H": "R", "C": "C"}  # author-triggered, real reviews, config changes
 
 
 def read_csv(path: str) -> list[dict]:
@@ -177,13 +181,47 @@ def seconds_chart(results: list[dict]) -> tuple[str, dict]:
 FEATURED = "https://github.com/pappcorn/universe/pull/106"
 
 
-def check_hero_caption(page: str, changes: list[dict]) -> None:
-    """The first screen's caption states the seconds from PR #106's label to its approval."""
-    r = next(r for r in changes if r["pr_url"] == FEATURED)
-    secs = int(float(r["seconds_author_event_to_approval"]))
-    caption = f"PR #106. The author&rsquo;s label, then the approval {secs} seconds later. Names blurred."
-    if "label" not in r["author_action"] or caption not in page:
-        raise SystemExit(f"the first screen's caption no longer matches PR #106 ({secs} seconds after a {r['author_action']})")
+def case_data(results: list[dict], counts: dict) -> str:
+    """Scene 2's particles: one per case, with its lane, seconds and each method's call."""
+    tabs = [counts[label] for label, _ in METHOD_ROWS]
+    if tuple(tabs) != STATED_TABS:
+        raise SystemExit(f"scene 2's tab counts no longer match the data (stated, found): {STATED_TABS}, {tabs}")
+    cases = []
+    for r in results:
+        calls = [fn(r) for _, fn in METHOD_ROWS]
+        if any(len(set(c)) != 1 for c in calls):
+            raise SystemExit(f"{r['case_id']}: a method's calls disagree across runs")
+        org_repo, number = r["pr_url"].split("github.com/")[1].split("/pull/")
+        secs = r["seconds_author_event_to_approval"]
+        cases.append({"id": r["case_id"], "lane": LANES[r["group"][0]], "url": r["pr_url"], "repo": org_repo,
+                      "n": int(number), "s": int(float(secs)) if secs else None, "calls": [c[0] for c in calls]})
+    if len(cases) != STATED["test_set"] or len({c["id"] for c in cases}) != len(cases):
+        raise SystemExit(f"scene 2 needs {STATED['test_set']} cases with distinct ids, found {len(cases)}")
+    data = {"methods": list(TAB_NAMES), "counts": tabs, "cases": cases}
+    return json.dumps(data, separators=(",", ":")).replace("</", "<\\/")
+
+
+def check_live_line(page: str, counts: dict) -> None:
+    """The line under the tabs starts on the standard check, before any script runs."""
+    caught, flagged = counts[METHOD_ROWS[0][0]]
+    line = f"Caught {caught} of {STATED['author_triggered']}. Flagged {flagged} of {STATED['real_reviews']} real reviews."
+    if f'id="tab-line" aria-live="polite">{line}<' not in page:
+        raise SystemExit(f"index.html's line under the tabs should start as: {line}")
+
+
+def check_chain(page: str, changes: list[dict]) -> None:
+    """Scene 1's times are PR #106's label and approval from its timeline, and their gap is the stated seconds."""
+    events = read_json("featured_case.json")["events"]
+    label = next(e for e in events if e["event"] == "label_added" and e["role"] == "the PR author")
+    approval = next(e for e in events if e["event"] == "review_approved")
+    at = lambda e: e["at"][11:19] + " UTC"
+    gap = int(float(next(r for r in changes if r["pr_url"] == FEATURED)["seconds_author_event_to_approval"]))
+    stamps = [int(e["at"][11:13]) * 3600 + int(e["at"][14:16]) * 60 + int(e["at"][17:19]) for e in (label, approval)]
+    if stamps[1] - stamps[0] != gap or label["label"] != "ready-to-merge":
+        raise SystemExit("PR #106's timeline no longer matches its stated seconds or label")
+    for node, e in ((0, label), (3, approval)):
+        if f'data-node="{node}" data-time="{at(e)}"' not in page:
+            raise SystemExit(f"scene 1 node {node} should show {at(e)}")
 
 
 def check_chart_text(page: str, search: dict, found: dict, disputed: int) -> None:
@@ -199,7 +237,7 @@ def check_chart_text(page: str, search: dict, found: dict, disputed: int) -> Non
 
 def check_seconds_title(page: str, band: dict) -> None:
     """The title says author-triggered approvals landed in seconds and real reviews took minutes to days."""
-    title = ">In this set, author-triggered approvals landed in seconds. Real reviews took minutes to days.</h2>"
+    title = ">In this set, author-triggered approvals landed in seconds. Real reviews took minutes to days.<"
     if title not in page:
         raise SystemExit("index.html no longer has the seconds chart title")
     if band["trig_in"] < band["trig"] - 1 or band["review_in"] != 0 or band["slowest_review"] >= 864000 * 1.2:
@@ -244,8 +282,10 @@ def main() -> None:
     check_chart_text(page, search, found, disputed)
     chart, band = seconds_chart(results)
     check_seconds_title(page, band)
-    check_hero_caption(page, changes)
+    check_chain(page, changes)
+    check_live_line(page, counts)
     page = put_into(page, "figure", "seconds-chart", chart)
+    page = put_into(page, "script", "case-data", case_data(results, counts))
     with open("index.html", "w") as f:
         f.write(page)
     print(f"index.html: {len(changes)} changes, method table {counts}")
