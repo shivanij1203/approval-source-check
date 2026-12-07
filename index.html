@@ -225,9 +225,16 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--mute
 .arch text{fill:var(--ink);font-family:var(--sans);font-weight:500}
 .arch text.mono{font-family:var(--mono);font-weight:400}
 .arch .aline{stroke:var(--soft);stroke-width:1.5}
-.plans{display:grid;gap:18px 40px;margin-top:28px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
-.plans h3{font-size:18px;margin:0}
-.plans p{margin:4px 0 0;color:var(--soft);max-width:60ch}
+.plan{margin-top:32px}
+.plan h3{font-size:18px;line-height:1.35;margin:0}
+.plan-rows{margin:12px 0 0;padding:0}
+.prow{display:grid;grid-template-columns:minmax(0,1fr);gap:4px 40px;padding:14px 0;border-top:1px solid var(--line)}
+.prow:last-child{border-bottom:1px solid var(--line)}
+.prow dt{font-weight:600}
+.prow dd{margin:0;min-width:0;max-width:72ch}
+.prow .next{margin-top:4px;color:var(--muted);display:flex;gap:8px;align-items:baseline}
+.arr{flex:none;width:13px;height:13px;transform:translateY(1px)}
+@media (min-width:760px){.prow{grid-template-columns:minmax(0,13em) minmax(0,1fr)}}
 @media (min-width:1100px){
   .arch.wide{display:block}
   .arch.narrow{display:none}
@@ -277,12 +284,12 @@ section:first-of-type{padding-top:28px}
 
 .ctitle,.ask label{font-size:clamp(28px,2.4vw,32px);line-height:1.2;font-weight:500;letter-spacing:-.01em;max-width:44ch;text-wrap:balance}
 .hero h1{text-wrap:balance}
-.plans h3{font-size:18px;font-weight:600;letter-spacing:0}
+.plan h3{font-size:18px;font-weight:600;letter-spacing:0}
 p,.readout{text-wrap:pretty}
 figcaption,.cnote{text-wrap:balance}
 footer p + p{margin-top:2px}
 .foot-name{color:var(--ink);font-weight:500}
-.hero>*,.try>*,.try-ask>*,.plans>*,.tfields div>*,.tsteps li>*,.askrow>*,.examples>*,.keys>*,.legend>*,.links>*,.hero-actions>*,.top>*,.pass,.false{min-width:0}
+.hero>*,.try>*,.try-ask>*,.prow>*,.tfields div>*,.tsteps li>*,.askrow>*,.examples>*,.keys>*,.legend>*,.links>*,.hero-actions>*,.top>*,.pass,.false{min-width:0}
 .hero,.try{grid-template-columns:minmax(0,1fr)}
 .top{flex-wrap:wrap;column-gap:16px;row-gap:0}
 .askrow{flex-wrap:wrap}
@@ -367,9 +374,15 @@ footer p + p{margin-top:2px}
 <svg class="arch narrow" viewBox="0 0 340 512" role="img" aria-labelledby="arch-t-n"><title id="arch-t-n">Pipeline, left to right. Change ticket (Jira or ServiceNow) + PR history. Then Control-test agent. Then Pass / Exception / Missing evidence per sample. Then predictions.json. Then score_false_passes.py. Then False-pass rate, rerun on every model or prompt change.</title><defs><marker id="ah-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#47495b"/></marker></defs><rect x="1" y="1" width="338" height="60" rx="12" class="abox"/><text text-anchor="middle" font-size="14"><tspan x="170.0" y="26.4">Change ticket (Jira or ServiceNow)</tspan><tspan x="170.0" y="45.4">+ PR history</tspan></text><line x1="170.0" y1="64" x2="170.0" y2="88" class="aline" marker-end="url(#ah-n)"/><rect x="1" y="91" width="338" height="60" rx="12" class="abox"/><text text-anchor="middle" font-size="14"><tspan x="170.0" y="125.9">Control-test agent</tspan></text><line x1="170.0" y1="154" x2="170.0" y2="178" class="aline" marker-end="url(#ah-n)"/><rect x="1" y="181" width="338" height="60" rx="12" class="abox"/><text text-anchor="middle" font-size="14"><tspan x="170.0" y="206.4">Pass / Exception / Missing evidence</tspan><tspan x="170.0" y="225.4">per sample</tspan></text><line x1="170.0" y1="244" x2="170.0" y2="268" class="aline" marker-end="url(#ah-n)"/><rect x="1" y="271" width="338" height="60" rx="12" class="abox"/><text text-anchor="middle" font-size="13" class="mono"><tspan x="170.0" y="305.6">predictions.json</tspan></text><line x1="170.0" y1="334" x2="170.0" y2="358" class="aline" marker-end="url(#ah-n)"/><rect x="1" y="361" width="338" height="60" rx="12" class="abox"/><text text-anchor="middle" font-size="13" class="mono"><tspan x="170.0" y="395.6">score_false_passes.py</tspan></text><line x1="170.0" y1="424" x2="170.0" y2="448" class="aline" marker-end="url(#ah-n)"/><rect x="1" y="451" width="338" height="60" rx="12" class="abox"/><text text-anchor="middle" font-size="14"><tspan x="170.0" y="476.4">False-pass rate, rerun on every</tspan><tspan x="170.0" y="495.4">model or prompt change</tspan></text></svg>
       <figcaption class="cnote">Where this test set would sit in an AI control-testing pipeline.</figcaption>
     </figure>
-    <div class="plans">
-      <div><h3>What I didn&rsquo;t build.</h3><p>A full change-management test, or anything that needs a company&rsquo;s private systems.</p></div>
-      <div><h3>First 30 days.</h3><p>Run this set on the current agent, add cases from real customer change tickets, and track the false-pass rate across model upgrades.</p></div>
+    <div class="plan">
+      <h3>What this covers today, and what comes next.</h3>
+      <dl class="plan-rows">
+        <div class="prow"><dt>Evidence</dt><dd><p class="today"><span class="vh">Today. </span>Public GitHub PRs. Shown as change tickets instead, the AI agent made the same 87 calls.</p><p class="next"><svg class="arr" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h9M7.5 3.5L11 7l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span><span class="vh">Next. </span>Load the cases as Jira and ServiceNow change exports.</span></p></dd></div>
+        <div class="prow"><dt>Scope</dt><dd><p class="today"><span class="vh">Today. </span>One attribute, whether the approver was really someone else. 17 cases in 2 organizations.</p><p class="next"><svg class="arr" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h9M7.5 3.5L11 7l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span><span class="vh">Next. </span>Add approvals given before the final push, and estimate how often this happens across more organizations.</span></p></dd></div>
+        <div class="prow"><dt>AI agent vs simple rules</dt><dd><p class="today"><span class="vh">Today. </span>A wording rule also catches the 17, because these approvals describe themselves. Without the wording, the AI agent still got all 57 cases it was run on.</p><p class="next"><svg class="arr" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h9M7.5 3.5L11 7l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span><span class="vh">Next. </span>Run the same test on the 20 fast real reviews and the 10 config cases.</span></p></dd></div>
+        <div class="prow"><dt>Your agent</dt><dd><p class="today"><span class="vh">Today. </span>Any agent can be scored on this set with one command.</p><p class="next"><svg class="arr" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h9M7.5 3.5L11 7l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span><span class="vh">Next. </span>Run it on a production control-testing agent and compare.</span></p></dd></div>
+        <div class="prow"><dt>Release check</dt><dd><p class="today"><span class="vh">Today. </span>A scorer that counts false passes.</p><p class="next"><svg class="arr" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h9M7.5 3.5L11 7l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span><span class="vh">Next. </span>Run it on every model or prompt change and block a release if false passes go up.</span></p></dd></div>
+      </dl>
     </div>
   </section>
 
