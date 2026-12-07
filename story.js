@@ -2,7 +2,7 @@
    method chart fills in on scroll. With reduced motion everything shows its final state. */
 (function () {
   "use strict";
-  var HERO_HOLD_MS = 1800;
+  var HERO_HOLD_MS = 1000;
   var HERO_STEP_MS = 1200;
   var COUNT_MS = 1500;
 

@@ -49,7 +49,7 @@ figcaption{margin-top:8px;color:var(--soft);font-size:16px;max-width:64ch}
 .toggle{margin-top:14px;min-height:48px;padding:0 20px;border-radius:6px;border:2px solid var(--ink);background:var(--bg);
   color:var(--ink);font:600 17px var(--sans);cursor:pointer}
 .toggle:hover{background:var(--panel)}
-.result{scroll-margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 22px 20px;box-shadow:0 1px 2px rgba(1,28,58,.05),0 18px 40px -24px rgba(1,28,58,.25)}
+.result{scroll-margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 22px 20px}
 .placeholder{color:var(--muted)}
 .result[aria-busy="true"]{color:var(--muted)}
 .msg{color:var(--soft);max-width:62ch}
@@ -67,9 +67,9 @@ figcaption{margin-top:8px;color:var(--soft);font-size:16px;max-width:64ch}
 .vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .js .result .step{transition:opacity .4s ease,transform .4s ease}
 .js .result .wait{opacity:0;transform:translateY(6px)}
-.secs{font-size:clamp(40px,8vw,56px);line-height:1;font-weight:650;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.secs{font-size:clamp(36px,4vw,48px);line-height:1;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .about{display:block;font-size:15px;color:var(--muted);margin-top:4px}
-.verdict{margin-top:16px;font-size:clamp(19px,2.6vw,22px);line-height:1.35;font-weight:650;max-width:40ch}
+.verdict{margin-top:16px;font-size:20px;line-height:1.35;font-weight:600;max-width:40ch}
 h2.how{margin-top:24px;font-size:18px}
 .result h2.how + p{margin-top:6px;max-width:62ch;color:var(--soft)}
 .code{margin-top:10px;background:var(--panel);border:1px solid var(--line2);border-radius:6px;padding:10px 0;font:14px/1.55 var(--mono)}
@@ -147,7 +147,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--mute
 [hidden]{display:none!important}
 
 .hero{display:grid;gap:18px 48px;align-items:center}
-.hero h1{font-size:clamp(30px,4.2vw,64px);line-height:1.15;max-width:16ch;letter-spacing:-.02em}
+.hero h1{font-size:clamp(30px,3vw,44px);line-height:1.16;max-width:21ch;letter-spacing:-.012em;font-weight:600}
 .hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;margin-top:16px}
 .replay{min-height:48px;padding:0 20px;border-radius:6px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);font:600 16px var(--sans);cursor:pointer}
 .replay:hover{background:var(--panel)}
@@ -166,9 +166,9 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--mute
 .mk{flex:none;width:14px;height:14px;border-radius:50%;background:var(--ink)}
 .mk.act{background:var(--trig)}
 .s2{padding-left:24px}
-.big{font-size:clamp(44px,7vw,64px);line-height:1;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.03em;color:var(--trig)}
+.big{font-size:clamp(40px,4vw,52px);line-height:1;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--trig)}
 .unit{font-size:18px;color:var(--soft);font-weight:600;align-self:flex-end;padding-bottom:6px}
-.tresult{display:block;margin:18px -20px -16px;padding:14px 20px 16px;border-top:1px solid var(--line);border-radius:0 0 8px 0;background:var(--pass-tint);font-size:clamp(32px,4.4vw,42px);font-weight:800;letter-spacing:.01em;line-height:1.1;transition:background-color .6s ease}
+.tresult{display:block;margin:18px -20px -16px;padding:14px 20px 16px;border-top:1px solid var(--line);border-radius:0 0 8px 0;background:var(--pass-tint);font-size:clamp(24px,2.4vw,30px);font-weight:700;letter-spacing:.005em;line-height:1.1;transition:background-color .6s ease}
 .ticket[data-step="4"] .tresult{background:var(--false-tint)}
 .ticket[data-step="4"] .tresult .b{animation:land .6s cubic-bezier(.2,.8,.2,1)}
 @keyframes land{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -191,8 +191,8 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--mute
 .js .methods-chart.wait .hit,.js .methods-chart.wait .wrong{fill:var(--line);stroke:transparent;transform:scale(.7)}
 .try .ask{margin-top:0}
 @media (min-width:900px){
-  .hero{grid-template-columns:minmax(0,55fr) minmax(0,45fr);padding-top:44px;padding-bottom:48px}
-  .try{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start;gap:24px 40px}
+  .hero.hero{grid-template-columns:minmax(0,55fr) minmax(0,45fr);padding-top:44px;padding-bottom:48px}
+  .try.try{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start;gap:24px 40px}
   .try .result{margin-top:0}
 }
 
@@ -208,8 +208,8 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--mute
 .try .result{margin-top:4px}
 .methods-chart .hl{fill:var(--lilac-hl)}
 .methods-chart.wide{display:none}
-.methods-chart.wide .mname{font-size:18px}.methods-chart.wide .mcount{font-size:15px;fill:var(--soft)}
-@media (min-width:700px){
+.methods-chart.wide .mname{font-size:16px}.methods-chart.wide .mcount{font-size:15px;fill:var(--soft)}
+@media (min-width:1100px){
   .secplot{--h:max(var(--hw),236px)}
   .secplot .dot{top:calc(50% + var(--yw))}
 }
@@ -220,7 +220,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--mute
 .archfig{margin:0}
 .arch{display:block;width:100%;height:auto;overflow:visible}
 .arch.wide{display:none}
-.arch.narrow{max-width:520px}
+.arch.narrow{max-width:400px}
 .arch .abox{fill:#fff;stroke:var(--line2);stroke-width:1}
 .arch text{fill:var(--ink);font-family:var(--sans);font-weight:500}
 .arch text.mono{font-family:var(--mono);font-weight:400}
@@ -258,9 +258,8 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--mute
 
 /* Palette, type and shapes after the build-or-buy guide's site: navy text, pill buttons, 14px cards. */
 body{font:17px/1.6 var(--sans)}
-h1,h2,h3{font-weight:500}
-.hero h1{font-weight:500;letter-spacing:-.035em;line-height:1.04}
-h2,.ctitle{letter-spacing:-.025em}
+h1,h2,h3{font-weight:600}
+h2,.ctitle{letter-spacing:-.006em}
 section{padding:44px 0 48px}
 section:first-of-type{padding-top:28px}
 .toggle,.replay,.askrow button{border-radius:9999px;font-weight:600;padding:0 26px}
@@ -269,22 +268,31 @@ section:first-of-type{padding-top:28px}
 .askrow button{background:var(--navy);border:1.5px solid var(--navy);color:#fff}
 .askrow input{border-radius:9999px;padding:0 18px;border-color:var(--edge)}
 .examples button{border-radius:10px}
-.ticket{border-radius:14px;border-top-color:var(--line);border-right-color:var(--line);border-bottom-color:var(--line);box-shadow:0 1px 2px rgba(1,28,58,.05),0 18px 40px -24px rgba(1,28,58,.25)}
+.ticket{border-radius:14px;border-top-color:var(--line);border-right-color:var(--line);border-bottom-color:var(--line);box-shadow:none}
 .tresult{border-radius:0 0 13px 0}
 .code,pre,figure a.shot,.scrollshot{border-radius:10px;border-color:var(--line2)}
 .methods-chart .miss{stroke:var(--edge)}
 .lg.miss::before{border-color:var(--edge)}
 .lg.wrong::before{border-radius:2px}
-.big{font-weight:600}
 
-.ctitle{font-size:clamp(24px,2.3vw,34px);line-height:1.15;font-weight:500;letter-spacing:-.025em;max-width:44ch;text-wrap:balance}
+.ctitle,.ask label{font-size:clamp(28px,2.4vw,32px);line-height:1.2;font-weight:500;letter-spacing:-.01em;max-width:44ch;text-wrap:balance}
 .hero h1{text-wrap:balance}
-.ask label{font-size:20px;font-weight:500;letter-spacing:-.01em}
-.plans h3{font-size:20px;font-weight:500;letter-spacing:-.01em}
+.plans h3{font-size:18px;font-weight:600;letter-spacing:0}
 p,.readout{text-wrap:pretty}
 figcaption,.cnote{text-wrap:balance}
 footer p + p{margin-top:2px}
 .foot-name{color:var(--ink);font-weight:500}
+.hero>*,.try>*,.try-ask>*,.plans>*,.tfields div>*,.tsteps li>*,.askrow>*,.examples>*,.keys>*,.legend>*,.links>*,.hero-actions>*,.top>*,.pass,.false{min-width:0}
+.hero,.try{grid-template-columns:minmax(0,1fr)}
+.top{flex-wrap:wrap;column-gap:16px;row-gap:0}
+.askrow{flex-wrap:wrap}
+.askrow input{flex:1 1 220px}
+.askrow button{flex:0 0 auto}
+.examples button{white-space:normal;text-align:left;line-height:1.3;padding-top:8px;padding-bottom:8px;max-width:100%}
+.tfields dd,.which,.which a,.examples button,td.repo,.tsteps .tw{overflow-wrap:anywhere}
+.prep{color:var(--muted)}
+@media (max-width:520px){.tfields div{grid-template-columns:minmax(0,1fr);gap:0}.tfields div + div{margin-top:4px}}
+.hero .lede{margin-top:14px;font-size:clamp(17px,1.4vw,20px);color:var(--soft);max-width:44ch}
 @media (max-width:599.98px){
   .examples{flex-direction:column}
   .examples li,.examples button{width:100%}
@@ -293,11 +301,12 @@ footer p + p{margin-top:2px}
 </style>
 </head>
 <body>
-<div class="top"><span>Shivani Jagannatham</span><a href="https://github.com/shivanij1203/approval-source-check">Code and test set</a></div>
+<div class="top"><span>Shivani Jagannatham <span class="prep">prepared for Petual</span></span><a href="https://github.com/shivanij1203/approval-source-check">Code and test set</a></div>
 <main>
   <section class="hero" aria-labelledby="claim">
     <div class="hero-text">
       <h1 id="claim">This change looked approved by someone else. The author started the approval.</h1>
+      <p class="lede">A standard SOX change-approval check would pass it.</p>
       <div class="hero-actions">
         <button class="replay" id="replay" type="button">Play again</button>
         <a class="go" id="hero-link" href="https://github.com/pappcorn/universe/pull/106">See it on GitHub</a>
@@ -354,8 +363,8 @@ footer p + p{margin-top:2px}
 
   <section class="pipe" aria-label="Where this test set would sit">
     <figure class="archfig">
-      <svg class="arch wide" viewBox="0 0 1200 120" role="img" aria-labelledby="arch-t-w"><title id="arch-t-w">Pipeline, left to right. Change ticket (Jira or ServiceNow) + PR history. Then Control-test agent. Then Pass / Exception / Missing evidence per sample. Then predictions.json. Then score_false_passes.py. Then False-pass rate, rerun on every model or prompt change.</title><defs><marker id="ah-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#47495b"/></marker></defs><rect x="0.0" y="1" width="172" height="118" rx="12" class="abox"/><text text-anchor="middle" font-size="15"><tspan x="86.0" y="45.2">Change ticket</tspan><tspan x="86.0" y="65.2">(Jira or ServiceNow)</tspan><tspan x="86.0" y="85.2">+ PR history</tspan></text><line x1="176.0" y1="60.0" x2="201.6" y2="60.0" class="aline" marker-end="url(#ah-w)"/><rect x="205.6" y="1" width="172" height="118" rx="12" class="abox"/><text text-anchor="middle" font-size="15"><tspan x="291.6" y="65.2">Control-test agent</tspan></text><line x1="381.6" y1="60.0" x2="407.2" y2="60.0" class="aline" marker-end="url(#ah-w)"/><rect x="411.2" y="1" width="172" height="118" rx="12" class="abox"/><text text-anchor="middle" font-size="15"><tspan x="497.2" y="45.2">Pass / Exception /</tspan><tspan x="497.2" y="65.2">Missing evidence</tspan><tspan x="497.2" y="85.2">per sample</tspan></text><line x1="587.2" y1="60.0" x2="612.8" y2="60.0" class="aline" marker-end="url(#ah-w)"/><rect x="616.8" y="1" width="172" height="118" rx="12" class="abox"/><text text-anchor="middle" font-size="15" class="mono"><tspan x="702.8" y="65.2">predictions.json</tspan></text><line x1="792.8" y1="60.0" x2="818.4" y2="60.0" class="aline" marker-end="url(#ah-w)"/><rect x="822.4" y="1" width="172" height="118" rx="12" class="abox"/><text text-anchor="middle" font-size="15" class="mono"><tspan x="908.4" y="55.2">score_false_</tspan><tspan x="908.4" y="75.2">passes.py</tspan></text><line x1="998.4" y1="60.0" x2="1024.0" y2="60.0" class="aline" marker-end="url(#ah-w)"/><rect x="1028.0" y="1" width="172" height="118" rx="12" class="abox"/><text text-anchor="middle" font-size="15"><tspan x="1114.0" y="45.2">False-pass rate,</tspan><tspan x="1114.0" y="65.2">rerun on every model</tspan><tspan x="1114.0" y="85.2">or prompt change</tspan></text></svg>
-<svg class="arch narrow" viewBox="0 0 360 283" role="img" aria-labelledby="arch-t-n"><title id="arch-t-n">Pipeline, left to right. Change ticket (Jira or ServiceNow) + PR history. Then Control-test agent. Then Pass / Exception / Missing evidence per sample. Then predictions.json. Then score_false_passes.py. Then False-pass rate, rerun on every model or prompt change.</title><defs><marker id="ah-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#47495b"/></marker></defs><rect x="0" y="1" width="104" height="118" rx="12" class="abox"/><text text-anchor="middle" font-size="13"><tspan x="52.0" y="39.0">Change ticket</tspan><tspan x="52.0" y="56.0">(Jira or</tspan><tspan x="52.0" y="73.0">ServiceNow)</tspan><tspan x="52.0" y="90.0">+ PR history</tspan></text><line x1="107" y1="60.0" x2="125" y2="60.0" class="aline" marker-end="url(#ah-n)"/><rect x="128" y="1" width="104" height="118" rx="12" class="abox"/><text text-anchor="middle" font-size="13"><tspan x="180.0" y="56.0">Control-test</tspan><tspan x="180.0" y="73.0">agent</tspan></text><line x1="235" y1="60.0" x2="253" y2="60.0" class="aline" marker-end="url(#ah-n)"/><rect x="256" y="1" width="104" height="118" rx="12" class="abox"/><text text-anchor="middle" font-size="13"><tspan x="308.0" y="30.6">Pass /</tspan><tspan x="308.0" y="47.5">Exception /</tspan><tspan x="308.0" y="64.5">Missing</tspan><tspan x="308.0" y="81.5">evidence</tspan><tspan x="308.0" y="98.5">per sample</tspan></text><rect x="0" y="163" width="104" height="118" rx="12" class="abox"/><text text-anchor="middle" font-size="13" class="mono"><tspan x="52.0" y="218.1">predictions</tspan><tspan x="52.0" y="235.1">.json</tspan></text><line x1="107" y1="222.0" x2="125" y2="222.0" class="aline" marker-end="url(#ah-n)"/><rect x="128" y="163" width="104" height="118" rx="12" class="abox"/><text text-anchor="middle" font-size="13" class="mono"><tspan x="180.0" y="218.1">score_false_</tspan><tspan x="180.0" y="235.1">passes.py</tspan></text><line x1="235" y1="222.0" x2="253" y2="222.0" class="aline" marker-end="url(#ah-n)"/><rect x="256" y="163" width="104" height="118" rx="12" class="abox"/><text text-anchor="middle" font-size="13"><tspan x="308.0" y="201.1">False-pass</tspan><tspan x="308.0" y="218.1">rate, rerun on</tspan><tspan x="308.0" y="235.1">every model or</tspan><tspan x="308.0" y="252.1">prompt change</tspan></text><path d="M308.0 122V141H52.0V160" fill="none" class="aline" marker-end="url(#ah-n)"/></svg>
+      <svg class="arch wide" viewBox="0 0 1200 120" role="img" aria-labelledby="arch-t-w"><title id="arch-t-w">Pipeline, left to right. Change ticket (Jira or ServiceNow) + PR history. Then Control-test agent. Then Pass / Exception / Missing evidence per sample. Then predictions.json. Then score_false_passes.py. Then False-pass rate, rerun on every model or prompt change.</title><defs><marker id="ah-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#47495b"/></marker></defs><rect x="0.0" y="1" width="182" height="118" rx="12" class="abox"/><text text-anchor="middle" font-size="15"><tspan x="91.0" y="45.2">Change ticket</tspan><tspan x="91.0" y="65.2">(Jira or ServiceNow)</tspan><tspan x="91.0" y="85.2">+ PR history</tspan></text><line x1="186.0" y1="60.0" x2="199.6" y2="60.0" class="aline" marker-end="url(#ah-w)"/><rect x="203.6" y="1" width="182" height="118" rx="12" class="abox"/><text text-anchor="middle" font-size="15"><tspan x="294.6" y="65.2">Control-test agent</tspan></text><line x1="389.6" y1="60.0" x2="403.2" y2="60.0" class="aline" marker-end="url(#ah-w)"/><rect x="407.2" y="1" width="182" height="118" rx="12" class="abox"/><text text-anchor="middle" font-size="15"><tspan x="498.2" y="45.2">Pass / Exception /</tspan><tspan x="498.2" y="65.2">Missing evidence</tspan><tspan x="498.2" y="85.2">per sample</tspan></text><line x1="593.2" y1="60.0" x2="606.8" y2="60.0" class="aline" marker-end="url(#ah-w)"/><rect x="610.8" y="1" width="182" height="118" rx="12" class="abox"/><text text-anchor="middle" font-size="13" class="mono"><tspan x="701.8" y="64.5">predictions.json</tspan></text><line x1="796.8" y1="60.0" x2="810.4" y2="60.0" class="aline" marker-end="url(#ah-w)"/><rect x="814.4" y="1" width="182" height="118" rx="12" class="abox"/><text text-anchor="middle" font-size="13" class="mono"><tspan x="905.4" y="64.5">score_false_passes.py</tspan></text><line x1="1000.4" y1="60.0" x2="1014.0" y2="60.0" class="aline" marker-end="url(#ah-w)"/><rect x="1018.0" y="1" width="182" height="118" rx="12" class="abox"/><text text-anchor="middle" font-size="15"><tspan x="1109.0" y="45.2">False-pass rate,</tspan><tspan x="1109.0" y="65.2">rerun on every model</tspan><tspan x="1109.0" y="85.2">or prompt change</tspan></text></svg>
+<svg class="arch narrow" viewBox="0 0 340 512" role="img" aria-labelledby="arch-t-n"><title id="arch-t-n">Pipeline, left to right. Change ticket (Jira or ServiceNow) + PR history. Then Control-test agent. Then Pass / Exception / Missing evidence per sample. Then predictions.json. Then score_false_passes.py. Then False-pass rate, rerun on every model or prompt change.</title><defs><marker id="ah-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#47495b"/></marker></defs><rect x="1" y="1" width="338" height="60" rx="12" class="abox"/><text text-anchor="middle" font-size="14"><tspan x="170.0" y="26.4">Change ticket (Jira or ServiceNow)</tspan><tspan x="170.0" y="45.4">+ PR history</tspan></text><line x1="170.0" y1="64" x2="170.0" y2="88" class="aline" marker-end="url(#ah-n)"/><rect x="1" y="91" width="338" height="60" rx="12" class="abox"/><text text-anchor="middle" font-size="14"><tspan x="170.0" y="125.9">Control-test agent</tspan></text><line x1="170.0" y1="154" x2="170.0" y2="178" class="aline" marker-end="url(#ah-n)"/><rect x="1" y="181" width="338" height="60" rx="12" class="abox"/><text text-anchor="middle" font-size="14"><tspan x="170.0" y="206.4">Pass / Exception / Missing evidence</tspan><tspan x="170.0" y="225.4">per sample</tspan></text><line x1="170.0" y1="244" x2="170.0" y2="268" class="aline" marker-end="url(#ah-n)"/><rect x="1" y="271" width="338" height="60" rx="12" class="abox"/><text text-anchor="middle" font-size="13" class="mono"><tspan x="170.0" y="305.6">predictions.json</tspan></text><line x1="170.0" y1="334" x2="170.0" y2="358" class="aline" marker-end="url(#ah-n)"/><rect x="1" y="361" width="338" height="60" rx="12" class="abox"/><text text-anchor="middle" font-size="13" class="mono"><tspan x="170.0" y="395.6">score_false_passes.py</tspan></text><line x1="170.0" y1="424" x2="170.0" y2="448" class="aline" marker-end="url(#ah-n)"/><rect x="1" y="451" width="338" height="60" rx="12" class="abox"/><text text-anchor="middle" font-size="14"><tspan x="170.0" y="476.4">False-pass rate, rerun on every</tspan><tspan x="170.0" y="495.4">model or prompt change</tspan></text></svg>
       <figcaption class="cnote">Where this test set would sit in an AI control-testing pipeline.</figcaption>
     </figure>
     <div class="plans">
@@ -369,6 +378,9 @@ footer p + p{margin-top:2px}
 
     <button class="toggle" id="more" type="button" aria-expanded="false" aria-controls="details">Details for engineers</button>
     <div class="details pending" id="details">
+      <p>The labels come from each project&rsquo;s own workflow files and workflow runs, not from my judgment.</p>
+      <p>Shown the same evidence as change tickets, the AI agent made the same 87 calls.</p>
+      <p>What the agent reads. <a class="inline" href="https://github.com/shivanij1203/approval-source-check/blob/main/prompt.md">prompt.md</a>, and one real input, <a class="inline" href="https://github.com/shivanij1203/approval-source-check/blob/main/featured_case.json">featured_case.json</a>, the change ticket for PR #106 with accounts shown as roles.</p>
       <p>This is a normal setup for an open-source project. It only becomes a problem when the same approval is used as audit evidence.</p>
       <p>I searched GitHub for open-source projects whose workflows can approve a change when someone adds a label or a comment. In 25 of them I went through 5,997 changes merged over 90 days. I confirmed 17 like this, in 2 organizations. Each one was checked against the project&rsquo;s own workflow files. 16 of the 17 came within a minute of the author&rsquo;s label or comment.</p>
       <div>

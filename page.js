@@ -64,7 +64,9 @@
       /* The cell grows with the width, so wide screens get a taller grid with dots that are easy to spot. */
       var w = canvas.clientWidth, target = w < 600 ? 300 : 420;
       var cell = Math.max(4, Math.min(12, Math.floor(Math.sqrt((w - 2 * PAD) * target / total))));
-      var cols = Math.floor((w - 2 * PAD) / cell), rows = Math.ceil(total / cols);
+      var cols = Math.floor((w - 2 * PAD) / cell);
+      if (cols < 1) return false;
+      var rows = Math.ceil(total / cols);
       var h = rows * cell + 2 * PAD, ratio = window.devicePixelRatio || 1;
       canvas.style.height = h + "px";
       canvas.width = Math.round(w * ratio);
@@ -83,6 +85,7 @@
         g.arc(c.x, c.y, cell * 0.34, 0, 2 * Math.PI);
         g.fill();
       }
+      return true;
     }
 
     function centre(i) {
@@ -90,6 +93,8 @@
     }
 
     function paint(elapsed) {
+      /* A canvas with no size yet, for example mid-layout, is left until the next resize draws it. */
+      if (!layer || !layer.width || !layer.height || !canvas.width || !canvas.height) return;
       var ctx = canvas.getContext("2d");
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
