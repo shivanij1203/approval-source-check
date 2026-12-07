@@ -157,8 +157,14 @@ export function casesScene(THREE, host, data) {
     if (show >= 0) ring.position.copy(where(show)).setZ(where(show).z + DEPTH);
   }
 
+  /* On a narrow stage the lane names sit above the lanes, so the top margin grows with the tallest name:
+     the config lane's count of calls can wrap to more lines than the others. */
+  let lastSize = null, lastCamera = null, usedTop = NARROW.top;
+  const narrowTop = () => Math.max(NARROW.top, ...laneEls.map((el) => el.offsetHeight + 15));
+
   /* Fit the whole chart in the stage, leaving room for the lane names and the ticks, seen almost head on. */
   function layout(size, camera) {
+    lastSize = size; lastCamera = camera;
     wide = size.w >= 900;
     host.classList.toggle("narrow", !wide);
     wideBack.visible = wide;
@@ -173,16 +179,23 @@ export function casesScene(THREE, host, data) {
       cy = (WIDE.laneY.E + WIDE.laneY.C) / 2 - ((WIDE.bottom - WIDE.top) / 2) * upp;
       tilt = WIDE.tilt;
     } else {
-      const xMin = NARROW.laneX.E - BAND, xMax = NARROW.laneX.C + BAND;
-      const upp = Math.max((xMax - xMin) / Math.max(size.w - NARROW.left - 8, 100), (T_MAX - T_MIN) / Math.max(size.h - NARROW.top - NARROW.bottom, 100));
+      const xMin = NARROW.laneX.E - BAND, xMax = NARROW.laneX.C + BAND, top = usedTop = narrowTop();
+      const upp = Math.max((xMax - xMin) / Math.max(size.w - NARROW.left - 8, 100), (T_MAX - T_MIN) / Math.max(size.h - top - NARROW.bottom, 100));
       dist = (size.h * upp) / 2 / tan;
       cx = (xMin + xMax) / 2 - ((NARROW.left - 8) / 2) * upp;
-      cy = -(T_MIN + T_MAX) / 2 + ((NARROW.top - NARROW.bottom) / 2) * upp;
+      cy = -(T_MIN + T_MAX) / 2 + ((top - NARROW.bottom) / 2) * upp;
       tilt = 0;
     }
     camera.position.set(cx, cy + Math.sin(tilt) * dist, Math.cos(tilt) * dist);
     camera.lookAt(cx, cy, 0);
     write();
+  }
+
+  /* The config lane reports the method's calls on its cases, from results.csv through the case data. */
+  function configCount(m) {
+    const config = cases.filter((c) => c.lane === "C");
+    const n = (call) => config.filter((c) => c.calls[m] === call).length;
+    return `${n("Missing evidence")}\u00a0missing evidence, ${n("Exception")}\u00a0exception`;  // keep each number with its word
   }
 
   function select(m, animate) {
@@ -191,8 +204,9 @@ export function casesScene(THREE, host, data) {
     line.textContent = `Caught ${counts[m][0]} of ${nE}. Flagged ${counts[m][1]} of ${nR} real reviews.`;
     for (const lane of LANES) {
       const k = cases.filter((c) => c.lane === lane && flags(c, m)).length;
-      laneCount[lane].textContent = lane === "E" ? `${k} caught` : `${k} flagged`;
+      laneCount[lane].textContent = lane === "E" ? `${k} caught` : lane === "R" ? `${k} flagged` : configCount(m);
     }
+    if (lastSize && !wide && narrowTop() !== usedTop) { layout(lastSize, lastCamera); lastCamera.updateProjectionMatrix(); }
     host.dataset.tab = String(m);
     host.dataset.lifted = String(cases.filter((c) => flags(c, m)).length);
     cases.forEach((c, i) => {
