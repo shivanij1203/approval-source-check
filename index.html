@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&amp;display=swap">
-<script>document.documentElement.classList.add("js");(function(){try{var c=document.createElement("canvas"),g=c.getContext("webgl2")||c.getContext("webgl");if(g){document.documentElement.classList.add("webgl");var x=g.getExtension("WEBGL_lose_context");if(x)x.loseContext();}}catch(e){}})();</script>
+<script>document.documentElement.classList.add("js");if(window.WebGL2RenderingContext)document.documentElement.classList.add("webgl");</script>
 <style>
 :root{
   --bg:#ffffff;--page:#ffffff;--purple-text:#7d3cc4;--ink:#011c3a;--soft:#47495b;--muted:#616579;--line:#e9eef3;--line2:#c0c8d5;--edge:#838c9f;--panel:#f6f8fb;--navy:#0b2a4e;
@@ -228,7 +228,7 @@ footer p + p{margin-top:2px}
 .details .archfig{margin-top:6px}
 .hero .lede{margin-top:14px;font-size:clamp(17px,1.4vw,20px);color:var(--soft);max-width:44ch}
 
-/* The two 3D views and their static versions. html.webgl is set in the head when the browser has WebGL. */
+/* The two 3D views and their static versions. html.webgl is set in the head when the browser has WebGL 2, and dropped if a context cannot be made. */
 .stage{position:relative;margin:0}
 .stage canvas{display:block;touch-action:pan-y;cursor:grab}
 .stage canvas.dragging{cursor:grabbing}

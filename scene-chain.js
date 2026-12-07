@@ -5,14 +5,14 @@ import { makeStage, makeTip, reduced, ease } from "./stage.js";
 const PULSE_MS = 3000;
 const NAVY = 0x011c3a, GRAY = 0xc0c8d5;
 
-export function chainScene(THREE, host) {
+export function chainScene(THREE, host, gl) {
   const items = Array.from(host.querySelectorAll(".cnode"));
   const tip = makeTip(host.querySelector(".tip"), host);
   const replay = host.querySelector("#chain-replay");
   const count = items.length;
   let progress = reduced() ? 1 : 0, playing = null, started = false, openedAt = 0;
 
-  const stage = makeStage(THREE, host, { fov: 34, maxYaw: 0.45, maxPitch: 0.15, layout, tick, afterRender: place, onVisible });
+  const stage = makeStage(THREE, host, { gl, fov: 34, maxYaw: 0.45, maxPitch: 0.15, layout, tick, afterRender: place, onVisible });
 
   /* Top to bottom, with a slight bend sideways and in depth so turning it shows the curve. */
   const points = items.map((_, i) => {

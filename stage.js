@@ -5,7 +5,8 @@ export const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matc
 export const ease = (t) => 1 - Math.pow(1 - Math.min(Math.max(t, 0), 1), 3);
 
 export function makeStage(THREE, host, opts) {
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "low-power" });
+  /* opts.gl can hand over a canvas and context made earlier, so the page never makes one it throws away. */
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "low-power", ...(opts.gl || {}) });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setClearColor(0xffffff, 1);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
