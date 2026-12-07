@@ -235,7 +235,7 @@ def dot_grid(search: dict) -> str:
 
 
 def method_svg(counts: dict, caught_of: int, reviews: int) -> str:
-    """One row per method. A circle per author-triggered change, filled when caught, then a red circle per real review marked wrong."""
+    """One row per method. A circle per author-triggered change, filled when caught, then a red square per real review flagged."""
     step, rad, inset, row_h = 14, 5.2, 8, 50
     most_flagged = max(f for _, f in counts.values())
     width = max(360, inset * 2 + caught_of * step + 8 + most_flagged * step)
@@ -248,9 +248,9 @@ def method_svg(counts: dict, caught_of: int, reviews: int) -> str:
         if last:
             parts.append(f'<rect x="0" y="{y0 - 6}" width="{width}" height="{row_h - 2}" rx="6" class="hl"/>')
         weight = ' font-weight="700"' if last else ""
-        wrong = f'<tspan class="wrongtext"> &#183; {flagged} real reviews flagged</tspan>' if flagged else ' &#183; 0 real reviews flagged'
+        flag_text = f'<tspan class="flagtext"> &#183; {flagged} real reviews flagged</tspan>' if flagged else ' &#183; 0 real reviews flagged'
         parts.append(f'<text class="mname" x="{inset}" y="{y0 + 12}"{weight}>{name}</text>'
-                     f'<text class="mcount" x="{width - inset}" y="{y0 + 12}" text-anchor="end"{weight}>{caught} of {caught_of}{wrong}</text>')
+                     f'<text class="mcount" x="{width - inset}" y="{y0 + 12}" text-anchor="end"{weight}>{caught} of {caught_of}{flag_text}</text>')
         cy = y0 + 28
         for k in range(caught_of):
             cls = "hit" if k < caught else "miss"
@@ -259,10 +259,10 @@ def method_svg(counts: dict, caught_of: int, reviews: int) -> str:
             parts.append(f'<circle class="{cls}" cx="{inset + k * step + step / 2:.1f}" cy="{cy}" r="{rad}"{delay}/>')
         start = inset + caught_of * step + 8
         for j in range(flagged):
-            parts.append(f'<rect class="wrong" x="{start + j * step + step / 2 - rad:.1f}" y="{cy - rad:.1f}" width="{2 * rad:.1f}" '
+            parts.append(f'<rect class="flag" x="{start + j * step + step / 2 - rad:.1f}" y="{cy - rad:.1f}" width="{2 * rad:.1f}" '
                          f'height="{2 * rad:.1f}" rx="1" style="transition-delay:{order * 22}ms"/>')
             order += 1
-        alt.append(f"{name} caught {caught} of {caught_of} and marked {flagged} of {reviews} real reviews wrong.")
+        alt.append(f"{name} caught {caught} of {caught_of} and flagged {flagged} of {reviews} real reviews.")
     height = len(METHOD_ROWS) * row_h + 14
     return (f'<svg class="chart methods-chart narrow" viewBox="0 0 {width} {height}" role="img" aria-labelledby="methods-alt">'
             f'<title id="methods-alt">{" ".join(alt)}</title>{"".join(parts)}</svg>')
@@ -280,9 +280,9 @@ def method_svg_wide(counts: dict, caught_of: int, reviews: int) -> str:
         if last:
             parts.append(f'<rect x="0" y="{y0 + 4}" width="100%" height="{row_h - 8}" rx="12" class="hl"/>')
         weight = ' font-weight="700"' if last else ""
-        wrong = f'<tspan class="wrongtext">{flagged} real reviews flagged</tspan>' if flagged else "0 real reviews flagged"
+        flag_text = f'<tspan class="flagtext">{flagged} real reviews flagged</tspan>' if flagged else "0 real reviews flagged"
         parts.append(f'<text class="mname" x="1.2%" y="{cy - 3}"{weight}>{name}</text>'
-                     f'<text class="mcount" x="1.2%" y="{cy + 17}">{caught} of {caught_of} &#183; {wrong}</text>')
+                     f'<text class="mcount" x="1.2%" y="{cy + 17}">{caught} of {caught_of} &#183; {flag_text}</text>')
         for k in range(caught_of):
             cls = "hit" if k < caught else "miss"
             delay = f' style="transition-delay:{order * 22}ms"' if cls == "hit" else ""
@@ -291,10 +291,10 @@ def method_svg_wide(counts: dict, caught_of: int, reviews: int) -> str:
         start_x = first + (caught_of - 1) * step + gap + step
         for j in range(flagged):
             parts.append(f'<svg x="{start_x + j * step:.2f}%" y="{cy - rad}" width="1" height="1" overflow="visible">'
-                         f'<rect class="wrong" x="{-rad}" y="0" width="{2 * rad}" height="{2 * rad}" rx="2" '
+                         f'<rect class="flag" x="{-rad}" y="0" width="{2 * rad}" height="{2 * rad}" rx="2" '
                          f'style="transition-delay:{order * 22}ms"/></svg>')
             order += 1
-        alt.append(f"{name} caught {caught} of {caught_of} and marked {flagged} of {reviews} real reviews wrong.")
+        alt.append(f"{name} caught {caught} of {caught_of} and flagged {flagged} of {reviews} real reviews.")
     height = len(METHOD_ROWS) * row_h + 14
     return (f'<svg class="chart methods-chart wide" width="100%" height="{height}" role="img" aria-labelledby="methods-alt-wide">'
             f'<title id="methods-alt-wide">{" ".join(alt)}</title>{"".join(parts)}</svg>')
@@ -344,9 +344,9 @@ def main() -> None:
     results = read_csv("results.csv")
     table, counts = method_rows(results)
     found = found_in_data(results, changes, counts)
-    wrong = {k: (STATED[k], v) for k, v in found.items() if STATED[k] != v}
-    if wrong:
-        raise SystemExit(f"the page's text no longer matches the data (stated, found): {wrong}")
+    mismatched = {k: (STATED[k], v) for k, v in found.items() if STATED[k] != v}
+    if mismatched:
+        raise SystemExit(f"the page's text no longer matches the data (stated, found): {mismatched}")
     with open("index.html") as f:
         page = f.read()
     check_links(page, results)
