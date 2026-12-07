@@ -195,10 +195,24 @@ def case_data(results: list[dict], counts: dict) -> str:
         secs = r["seconds_author_event_to_approval"]
         cases.append({"id": r["case_id"], "lane": LANES[r["group"][0]], "url": r["pr_url"], "repo": org_repo,
                       "n": int(number), "s": int(float(secs)) if secs else None, "calls": [c[0] for c in calls]})
+        if r["note"].startswith("disputed"):
+            cases[-1]["disputed"] = r["note"].split(":", 1)[1].strip()
     if len(cases) != STATED["test_set"] or len({c["id"] for c in cases}) != len(cases):
         raise SystemExit(f"scene 2 needs {STATED['test_set']} cases with distinct ids, found {len(cases)}")
     data = {"methods": list(TAB_NAMES), "counts": tabs, "cases": cases}
     return json.dumps(data, separators=(",", ":")).replace("</", "<\\/")
+
+
+LEGEND = ("Author-triggered, caught", "Real review flagged", "Config, missing evidence", "Config, exception")
+
+
+def check_legend(page: str) -> None:
+    """Scene 2's legend sits outside the 3D view, so the static version shows it too, and names its four colours."""
+    found = re.search(r'<p class="legend" id="cases-legend">(.*?)</p>', page, re.S)
+    if not found or [k for k in LEGEND if f"</i>{k}</span>" not in found.group(1)]:
+        raise SystemExit(f"scene 2's legend should name: {LEGEND}")
+    if page.index('id="cases-legend"') < page.index('id="cases-fallback"'):
+        raise SystemExit("scene 2's legend must come after the static version, outside it")
 
 
 def check_live_line(page: str, counts: dict) -> None:
@@ -219,9 +233,34 @@ def check_chain(page: str, changes: list[dict]) -> None:
     stamps = [int(e["at"][11:13]) * 3600 + int(e["at"][14:16]) * 60 + int(e["at"][17:19]) for e in (label, approval)]
     if stamps[1] - stamps[0] != gap or label["label"] != "ready-to-merge":
         raise SystemExit("PR #106's timeline no longer matches its stated seconds or label")
+    pr_url = read_json("featured_case.json")["pr_url"]
+    if f'id="chain-pr-link" href="{pr_url}"' not in page:
+        raise SystemExit(f"scene 1's header should link to {pr_url}")
     for node, e in ((0, label), (3, approval)):
         if f'data-node="{node}" data-time="{at(e)}"' not in page:
             raise SystemExit(f"scene 1 node {node} should show {at(e)}")
+
+
+def pr_data() -> str:
+    """Scene 1's timeline, from PR #106's events in featured_case.json. Roles only; times are UTC clock times."""
+    f = read_json("featured_case.json")
+    events = f["events"]
+    one = lambda kind: next(e for e in events if e["event"] == kind)
+    opened, label, approval, merged = one("opened"), one("label_added"), one("review_approved"), one("merged")
+    if opened["role"] != "the PR author" or label["role"] != "the PR author" or approval["role"] == "the PR author":
+        raise SystemExit("PR #106's roles no longer match scene 1")
+    secs = lambda e: int(e["at"][11:13]) * 3600 + int(e["at"][14:16]) * 60 + int(e["at"][17:19])
+    between = [e for e in events if opened["at"] < e["at"] < label["at"]]
+    if any(e["role"] != "an automated account" for e in between):
+        raise SystemExit("PR #106 has a non-automated event before the label")
+    org_repo, number = f["pr_url"].split("github.com/")[1].split("/pull/")
+    data = {"repo": org_repo, "number": int(number), "title": f["short_description"], "opened": opened["at"][11:19],
+            "comments": sum(e["event"] == "comment" for e in between),
+            "reviews": sum(e["event"].startswith("review") for e in between),
+            "label": label["label"], "labelAt": label["at"][11:19], "approvedAt": approval["at"][11:19],
+            "mergedAt": merged["at"][11:19], "approvedAfter": secs(approval) - secs(label),
+            "mergedAfter": secs(merged) - secs(label)}
+    return json.dumps(data, separators=(",", ":")).replace("</", "<\\/")
 
 
 def check_chart_text(page: str, search: dict, found: dict, disputed: int) -> None:
@@ -284,8 +323,10 @@ def main() -> None:
     check_seconds_title(page, band)
     check_chain(page, changes)
     check_live_line(page, counts)
+    check_legend(page)
     page = put_into(page, "figure", "seconds-chart", chart)
     page = put_into(page, "script", "case-data", case_data(results, counts))
+    page = put_into(page, "script", "pr-data", pr_data())
     with open("index.html", "w") as f:
         f.write(page)
     print(f"index.html: {len(changes)} changes, method table {counts}")

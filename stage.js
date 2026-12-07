@@ -15,20 +15,21 @@ export function makeStage(THREE, host, opts) {
   host.prepend(canvas);
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(opts.fov || 35, 1, 0.1, 100);
+  const camera = new THREE.PerspectiveCamera(opts.fov || 35, 1, opts.near || 0.1, opts.far || 100);
   const root = new THREE.Group();
   scene.add(root);
 
   const size = { w: 1, h: 1 };
   let queued = false, visible = false, dirty = true;
   const turn = { yaw: 0, pitch: 0, maxYaw: opts.maxYaw || 0.3, maxPitch: opts.maxPitch || 0.1 };
+  const base = { yaw: 0, pitch: 0, ...(opts.base || {}) };  // the resting angle; dragging turns around it
   const tmp = new THREE.Vector3();
 
   function frame(now) {
     queued = false;
     const more = opts.tick ? opts.tick(now) : false;
     if (visible) {
-      root.rotation.set(turn.pitch, turn.yaw, 0);
+      root.rotation.set(base.pitch + turn.pitch, base.yaw + turn.yaw, 0);
       root.updateMatrixWorld();
       renderer.render(scene, camera);
       dirty = false;

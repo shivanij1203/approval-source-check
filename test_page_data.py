@@ -1,7 +1,7 @@
-"""Scene 2's particles against the data. Run with `python test_page_data.py` or `pytest test_page_data.py`.
+"""Scene 2's tiles against the data. Run with `python test_page_data.py` or `pytest test_page_data.py`.
 
 The page embeds one record per case in index.html. These tests read that record and check it against
-labels.csv and results.csv: 87 particles, one per case_id, each in the right lane, with each method's call,
+labels.csv and results.csv: 87 tiles, one per case_id, each in the right lane, with each method's call,
 and the per-tab counts the line under the tabs reports.
 """
 import csv
@@ -79,6 +79,13 @@ class SceneData(unittest.TestCase):
         for tab, (caught, flagged) in enumerate(TAB_COUNTS):
             self.assertEqual(sum(c["lane"] == "E" and flags(c, tab) for c in self.cases), caught, tab)
             self.assertEqual(sum(c["lane"] == "R" and flags(c, tab) for c in self.cases), flagged, tab)
+
+    def test_ai_agent_config_calls_and_disputed(self):
+        config = {c["id"]: c for c in self.cases if c["lane"] == "C"}
+        calls = {cid: c["calls"][3] for cid, c in config.items()}
+        self.assertEqual(sorted(cid for cid, call in calls.items() if call == "Exception"), ["case-066", "case-067"])
+        self.assertEqual(sum(call == "Missing evidence" for call in calls.values()), 8)
+        self.assertEqual(sorted(cid for cid, c in config.items() if "disputed" in c), ["case-066", "case-067"])
 
     def test_timed_and_untimed(self):
         timed = [c for c in self.cases if c["s"] is not None]

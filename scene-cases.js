@@ -1,18 +1,18 @@
-/* Scene 2. One particle per case, 87 in all, from the case data the build wrote into the page.
+/* Scene 2. One tile per case, 87 in all, from the case data the build wrote into the page.
    The time axis is log seconds from the author's action to the approval; cases with no timing sit in their own
-   column at the end. Each lane is author-triggered, real reviews or config changes. A tab lifts the cases its method flags.
-   Wide stages run time left to right with the lanes in depth. Narrow stages run time top to bottom with the lanes as
-   columns, and a flagged case steps out to the right of its column. */
+   column at the end. Each lane is author-triggered, real reviews or config changes. A tab flips over the tiles its
+   method flags, showing their colour. Wide stages run time left to right with the lanes stacked; narrow stages run
+   time top to bottom with the lanes side by side. */
 import { makeStage, makeTip, reduced, ease } from "./stage.js";
 
-const LIFT_MS = 600, R = 0.075, GAP = 0.17;
-const LANES = ["E", "R", "C"], LANE_HALF = 0.52;
+const FLIP_MS = 600, TILE = 0.135, DEPTH = 0.04, POP = 0.14, GAP = 0.17;
+const LANES = ["E", "R", "C"], LANE_HALF = 0.52, BAND = 0.64;
 const DECADE = 1.5, T0 = -5.6, NO_TIME = 4.15;    // 10**0 s at T0, 10**6 s at T0 + 6 decades
-const T_MIN = T0 - 0.25, T_MAX = NO_TIME + 4 * GAP + 0.35;
-const WIDE = { laneZ: { E: 2.1, R: 0, C: -2.1 }, lift: 0.38, gutter: 236, right: 52, tilt: 0.62, bottom: 44 };
-const NARROW = { laneX: { E: -2.2, R: 0.1, C: 2.4 }, lift: 0.62, left: 56, top: 70 };
+const T_MIN = T0 - 0.3, T_MAX = NO_TIME + 4 * GAP + 0.3;
+const WIDE = { laneY: { E: 1.5, R: 0, C: -1.5 }, gutter: 200, right: 16, top: 8, bottom: 36, tilt: 0.1 };
+const NARROW = { laneX: { E: -2.25, R: 0, C: 2.25 }, left: 56, top: 64, bottom: 12 };
 const TICKS = [[1, "1 s"], [10, "10 s"], [60, "1 min"], [3600, "1 h"], [86400, "1 day"], [864000, "10 days"]];
-const COLOR = { rest: 0xb3bccb, E: 0xb369f0, R: 0xb4401f, C: 0x47495b, ring: 0x011c3a, line: 0xe2e7ee };
+const COLOR = { rest: 0xc3cad6, E: 0xb369f0, R: 0xb4401f, missing: 0x838c9f, exception: 0x011c3a, ring: 0x011c3a, band: 0xf4f6f9, line: 0xdde3ea };
 const AUTO_STEP_MS = 1800;
 
 const tOf = (s) => T0 + Math.log10(Math.max(s, 1)) * DECADE;
@@ -41,10 +41,22 @@ function placeCases(cases) {
     const untimed = cases.filter((c) => c.lane === lane && c.s === null);
     const across = Math.floor((2 * LANE_HALF) / GAP) + 1;
     untimed.forEach((c, i) => {
-      spots.set(c.id, { lane, t: NO_TIME + Math.floor(i / across) * GAP, o: -LANE_HALF + (i % across) * GAP });
+      spots.set(c.id, { lane, t: NO_TIME + Math.floor(i / across) * GAP, o: LANE_HALF - (i % across) * GAP });
     });
   }
   return spots;
+}
+
+/* A tile: a thin box whose faces are full colour and whose edges are a little darker, so a flip reads as a turn. */
+function tileGeometry(THREE) {
+  const g = new THREE.BoxGeometry(TILE, TILE, DEPTH);
+  const shade = [];
+  for (let face = 0; face < 6; face++) {
+    const v = face >= 4 ? 1 : 0.62;            // faces 4 and 5 look toward and away from the viewer
+    for (let k = 0; k < 4; k++) shade.push(v, v, v);
+  }
+  g.setAttribute("color", new THREE.Float32BufferAttribute(shade, 3));
+  return g;
 }
 
 export function casesScene(THREE, host, data) {
@@ -66,82 +78,110 @@ export function casesScene(THREE, host, data) {
     throw new Error("scene 2 counts differ from the build's counts");
   }
   const nE = cases.filter((c) => c.lane === "E").length, nR = cases.filter((c) => c.lane === "R").length;
+  /* The colour a flagged tile shows: purple for a caught author-triggered case, red-brown for a flagged real review,
+     and for a config change the method's own call, grey for missing evidence and dark navy for an exception. */
+  const colorOf = (c, m) => (!flags(c, m) ? COLOR.rest : c.lane === "E" ? COLOR.E : c.lane === "R" ? COLOR.R
+    : c.calls[m] === "Exception" ? COLOR.exception : COLOR.missing);
 
-  const state = cases.map(() => ({ k: 0, from: 0, to: 0, col: new THREE.Color(COLOR.rest), fromCol: new THREE.Color(), toCol: new THREE.Color(COLOR.rest) }));
-  let tab = 0, anim = null, hover = -1, pinned = -1, autoplay = null, seen = false, wide = true, mesh = null;
+  /* Each lane's name gets a live count under it. */
+  const laneCount = {};
+  laneEls.forEach((el) => {
+    const span = document.createElement("span");
+    span.className = "lane-n";
+    el.append(span);
+    laneCount[el.dataset.lane] = span;
+  });
 
-  const stage = makeStage(THREE, host, { fov: 16, maxYaw: 0.32, maxPitch: 0.12, layout, tick, afterRender: place, onVisible, onInteract: stopAuto });
+  const state = cases.map(() => ({ k: 0, from: 0, to: 0, col: new THREE.Color(COLOR.rest), fromCol: new THREE.Color(COLOR.rest), toCol: new THREE.Color(COLOR.rest) }));
+  let tab = 0, anim = null, hover = -1, pinned = -1, autoplay = null, seen = false, wide = true;
+
+  const stage = makeStage(THREE, host, { fov: 16, maxYaw: 0.3, maxPitch: 0.12, layout, tick, afterRender: place, onVisible, onInteract: stopAuto });
   const { root } = stage;
   const pos = new THREE.Vector3();
 
-  /* Where a case sits now. k runs from 0 (in its lane) to 1 (lifted out of it). */
+  /* Where a case sits. k runs from 0 (face down, grey) to 1 (turned over, in colour, a little forward). */
   function at(t, o, lane, k, out) {
-    if (wide) return out.set(t, k * WIDE.lift, WIDE.laneZ[lane] + o);
-    return out.set(NARROW.laneX[lane] + o + k * NARROW.lift, -t, 0);
+    if (wide) return out.set(t, WIDE.laneY[lane] + o, k * POP);
+    return out.set(NARROW.laneX[lane] + o, -t, k * POP);
   }
   const where = (i) => { const sp = spots.get(cases[i].id); return at(sp.t, sp.o, sp.lane, state[i].k, pos); };
 
-  /* Lane floors, tick lines across the lanes and the line before the no-timing column, for each orientation. */
-  function guides(isWide) {
-    const segs = [], a = new THREE.Vector3(), b = new THREE.Vector3(), keep = wide;
+  /* The lane bands, the tick lines across them and the line before the no-timing column, for each orientation. */
+  function backdrop(isWide) {
+    const group = new THREE.Group(), keep = wide;
     wide = isWide;
-    const drop = isWide ? R : 0;
-    const push = (t1, o1, lane1, t2, o2, lane2) => { at(t1, o1, lane1, 0, a); at(t2, o2, lane2, 0, b); segs.push(a.x, a.y - drop, a.z, b.x, b.y - drop, b.z); };
-    for (const lane of LANES) push(T_MIN, 0, lane, NO_TIME - 0.45, 0, lane);
-    const edge = isWide ? 0.3 : 0.25;
-    const front = isWide ? LANE_HALF + edge : -LANE_HALF - edge, back = isWide ? -LANE_HALF - edge : LANE_HALF + NARROW.lift + edge;
-    for (const t of TICKS.map(([s]) => tOf(s)).concat([NO_TIME - 0.45])) push(t, front, "E", t, back, "C");
-    wide = keep;
+    const a = new THREE.Vector3(), b = new THREE.Vector3();
+    const bandMat = new THREE.MeshBasicMaterial({ color: COLOR.band });
+    for (const lane of LANES) {
+      at(T_MIN, 0, lane, 0, a); at(T_MAX, 0, lane, 0, b);
+      const len = Math.abs(isWide ? b.x - a.x : b.y - a.y);
+      const plane = new THREE.Mesh(isWide ? new THREE.PlaneGeometry(len, 2 * BAND) : new THREE.PlaneGeometry(2 * BAND, len), bandMat);
+      plane.position.set((a.x + b.x) / 2, (a.y + b.y) / 2, -DEPTH);
+      group.add(plane);
+    }
+    const segs = [];
+    const across = (t) => {
+      for (const lane of LANES) { at(t, -BAND, lane, 0, a); at(t, BAND, lane, 0, b); segs.push(a.x, a.y, -DEPTH / 2, b.x, b.y, -DEPTH / 2); }
+    };
+    TICKS.forEach(([s]) => across(tOf(s)));
+    across(NO_TIME - 0.45);
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.Float32BufferAttribute(segs, 3));
-    return new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: COLOR.line }));
+    group.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: COLOR.line })));
+    wide = keep;
+    return group;
   }
-  const wideGuides = guides(true), narrowGuides = guides(false);
-  root.add(wideGuides, narrowGuides);
+  const wideBack = backdrop(true), narrowBack = backdrop(false);
+  root.add(wideBack, narrowBack);
 
-  mesh = new THREE.InstancedMesh(new THREE.SphereGeometry(R, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffffff }), n);
+  const mesh = new THREE.InstancedMesh(tileGeometry(THREE), new THREE.MeshBasicMaterial({ vertexColors: true }), n);
   root.add(mesh);
-  const ring = new THREE.Mesh(new THREE.RingGeometry(R * 1.45, R * 1.8, 32), new THREE.MeshBasicMaterial({ color: COLOR.ring }));
+  const ring = new THREE.Mesh(new THREE.RingGeometry(TILE * 0.95, TILE * 1.18, 32), new THREE.MeshBasicMaterial({ color: COLOR.ring }));
   ring.visible = false;
   root.add(ring);
 
-  const m4 = new THREE.Matrix4();
+  const dummy = new THREE.Object3D();
   function write() {
     for (let i = 0; i < n; i++) {
-      mesh.setMatrixAt(i, m4.makeTranslation(where(i)));
+      dummy.position.copy(where(i));
+      const turn = state[i].k * Math.PI;
+      dummy.rotation.set(wide ? turn : 0, wide ? 0 : turn, 0);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(i, dummy.matrix);
       mesh.setColorAt(i, state[i].col);
     }
     mesh.instanceMatrix.needsUpdate = true;
     mesh.instanceColor.needsUpdate = true;
     const show = pinned >= 0 ? pinned : hover;
     ring.visible = show >= 0;
-    if (show >= 0) { ring.position.copy(where(show)); ring.quaternion.copy(stage.camera.quaternion); }
+    if (show >= 0) ring.position.copy(where(show)).setZ(where(show).z + DEPTH);
   }
 
-  /* Wide: frame the time axis with a gutter on the left for the lane names, seen from in front and above.
-     Narrow: frame the time axis top to bottom, with room on the left for the ticks and above for the lane names. */
+  /* Fit the whole chart in the stage, leaving room for the lane names and the ticks, seen almost head on. */
   function layout(size, camera) {
     wide = size.w >= 900;
     host.classList.toggle("narrow", !wide);
-    wideGuides.visible = wide;
-    narrowGuides.visible = !wide;
+    wideBack.visible = wide;
+    narrowBack.visible = !wide;
     const tan = Math.tan((camera.fov * Math.PI) / 360);
+    let cx, cy, dist, tilt;
     if (wide) {
-      const right = WIDE.right, upp = (T_MAX - T_MIN) / Math.max(size.w - WIDE.gutter - right, 100);
-      const halfH = Math.max((size.h * upp) / 2, 2.1), dist = halfH / tan;
-      const cx = (T_MIN + T_MAX) / 2 - ((WIDE.gutter - right) / 2) * upp;
-      const cy = 0.25 - (WIDE.bottom * upp) / Math.cos(WIDE.tilt);   // keep the tick row clear of the bar below
-      camera.position.set(cx, cy + Math.sin(WIDE.tilt) * dist, Math.cos(WIDE.tilt) * dist);
-      camera.lookAt(cx, cy, 0);
+      const spanX = T_MAX - T_MIN, spanY = WIDE.laneY.E - WIDE.laneY.C + 2 * BAND;
+      const upp = Math.max(spanX / Math.max(size.w - WIDE.gutter - WIDE.right, 100), spanY / Math.max(size.h - WIDE.top - WIDE.bottom, 100));
+      dist = (size.h * upp) / 2 / tan;
+      cx = (T_MIN + T_MAX) / 2 - ((WIDE.gutter - WIDE.right) / 2) * upp;
+      cy = (WIDE.laneY.E + WIDE.laneY.C) / 2 - ((WIDE.bottom - WIDE.top) / 2) * upp;
+      tilt = WIDE.tilt;
     } else {
-      const xMin = NARROW.laneX.E - LANE_HALF - 0.2, xMax = NARROW.laneX.C + LANE_HALF + NARROW.lift + 0.2;
-      const upp = Math.max((xMax - xMin) / Math.max(size.w - NARROW.left - 8, 100), (T_MAX - T_MIN) / Math.max(size.h - NARROW.top - 16, 100));
-      const dist = ((size.h * upp) / 2) / tan;
-      const cx = (xMin + xMax) / 2 - ((NARROW.left - 8) / 2) * upp;
-      const cy = -(T_MIN + T_MAX) / 2 + ((NARROW.top - 16) / 2) * upp;
-      camera.position.set(cx, cy, dist);
-      camera.lookAt(cx, cy, 0);
+      const xMin = NARROW.laneX.E - BAND, xMax = NARROW.laneX.C + BAND;
+      const upp = Math.max((xMax - xMin) / Math.max(size.w - NARROW.left - 8, 100), (T_MAX - T_MIN) / Math.max(size.h - NARROW.top - NARROW.bottom, 100));
+      dist = (size.h * upp) / 2 / tan;
+      cx = (xMin + xMax) / 2 - ((NARROW.left - 8) / 2) * upp;
+      cy = -(T_MIN + T_MAX) / 2 + ((NARROW.top - NARROW.bottom) / 2) * upp;
+      tilt = 0;
     }
+    camera.position.set(cx, cy + Math.sin(tilt) * dist, Math.cos(tilt) * dist);
+    camera.lookAt(cx, cy, 0);
     write();
   }
 
@@ -149,12 +189,16 @@ export function casesScene(THREE, host, data) {
     tab = m;
     tabs.forEach((t, i) => { t.setAttribute("aria-selected", String(i === m)); t.tabIndex = i === m ? 0 : -1; });
     line.textContent = `Caught ${counts[m][0]} of ${nE}. Flagged ${counts[m][1]} of ${nR} real reviews.`;
+    for (const lane of LANES) {
+      const k = cases.filter((c) => c.lane === lane && flags(c, m)).length;
+      laneCount[lane].textContent = lane === "E" ? `${k} caught` : `${k} flagged`;
+    }
     host.dataset.tab = String(m);
     host.dataset.lifted = String(cases.filter((c) => flags(c, m)).length);
     cases.forEach((c, i) => {
       const s = state[i], up = flags(c, m);
       s.from = s.k; s.to = up ? 1 : 0;
-      s.fromCol.copy(s.col); s.toCol.setHex(up ? COLOR[c.lane] : COLOR.rest);
+      s.fromCol.copy(s.col); s.toCol.setHex(colorOf(c, m));
     });
     if (animate && !reduced()) anim = { start: performance.now() };
     else { state.forEach((s) => { s.k = s.to; s.col.copy(s.toCol); }); anim = null; }
@@ -162,11 +206,15 @@ export function casesScene(THREE, host, data) {
     stage.invalidate();
   }
 
+  /* A flip: the tile turns over, and its colour changes when it is edge on. */
   function tick(now) {
     if (!anim) return false;
-    const k = ease((now - anim.start) / LIFT_MS);
-    state.forEach((s) => { s.k = s.from + (s.to - s.from) * k; s.col.copy(s.fromCol).lerp(s.toCol, k); });
-    if (k >= 1) anim = null;
+    const p = ease((now - anim.start) / FLIP_MS);
+    state.forEach((s) => {
+      s.k = s.from + (s.to - s.from) * p;
+      s.col.copy(p < 0.5 && (s.from !== s.to || !s.fromCol.equals(s.toCol)) ? s.fromCol : s.toCol);
+    });
+    if (p >= 1) anim = null;
     write();
     return anim !== null;
   }
@@ -183,19 +231,19 @@ export function casesScene(THREE, host, data) {
   };
   function place() {
     if (wide) {
-      TICKS.forEach(([s], i) => put(tickEls[i], stage.project(at(tOf(s), LANE_HALF + 0.3, "E", 0, v).setY(-R)), -0.5, 0, 0, 6));
-      put(noTime, stage.project(at(NO_TIME + 1.5 * GAP, LANE_HALF + 0.3, "E", 0, v).setY(-R)), -0.5, 0, 0, 6);
-      laneEls.forEach((el) => put(el, stage.project(at(T_MIN - 0.15, 0, el.dataset.lane, 0, v).setY(-R)), -1, -0.5));
+      TICKS.forEach(([s], i) => put(tickEls[i], stage.project(at(tOf(s), -BAND, "C", 0, v)), -0.5, 0, 0, 6));
+      put(noTime, stage.project(at(NO_TIME + 1.5 * GAP, -BAND, "C", 0, v)), -0.5, 0, 0, 6);
+      laneEls.forEach((el) => put(el, stage.project(at(T_MIN, 0, el.dataset.lane, 0, v)), -1, -0.5, -12));
     } else {
-      TICKS.forEach(([s], i) => put(tickEls[i], stage.project(at(tOf(s), -LANE_HALF - 0.25, "E", 0, v)), -1, -0.5, -6));
-      put(noTime, stage.project(at(NO_TIME + 1.5 * GAP, -LANE_HALF - 0.25, "E", 0, v)), -1, -0.5, -6);
-      laneEls.forEach((el) => put(el, stage.project(at(T_MIN, NARROW.lift / 2, el.dataset.lane, 0, v)), -0.5, -1, 0, -6));
+      TICKS.forEach(([s], i) => put(tickEls[i], stage.project(at(tOf(s), -BAND, "E", 0, v)), -1, -0.5, -6));
+      put(noTime, stage.project(at(NO_TIME + 1.5 * GAP, -BAND, "E", 0, v)), -1, -0.5, -6);
+      laneEls.forEach((el) => put(el, stage.project(at(T_MIN, 0, el.dataset.lane, 0, v)), -0.5, -1, 0, -6));
     }
     const show = pinned >= 0 ? pinned : hover;
     if (show >= 0 && !tip.el.hidden) { const p = stage.project(where(show)); tip.move(p.x, p.y); }
   }
 
-  /* Picking: the nearest particle on screen within a finger's reach. */
+  /* Picking: the nearest tile on screen within a finger's reach. */
   function nearest(x, y, reach) {
     let best = -1, bestD = reach;
     for (let i = 0; i < n; i++) {
@@ -208,7 +256,8 @@ export function casesScene(THREE, host, data) {
   function tipHtml(i) {
     const c = cases[i];
     const rows = data.methods.map((name, m) => `<tr${m === tab ? ' class="cur"' : ""}><th scope="row">${name}</th><td>${word(c.calls[m])}</td></tr>`).join("");
-    return `<p class="tip-head">${c.repo} #${c.n}</p><p class="tip-sub">${c.s === null ? "No timing" : `${c.s.toLocaleString("en-US")} seconds`}</p>` +
+    const why = c.disputed ? `<p class="tip-sub">Disputed. ${c.disputed[0].toUpperCase()}${c.disputed.slice(1)}.</p>` : "";
+    return `<p class="tip-head">${c.repo} #${c.n}</p><p class="tip-sub">${c.s === null ? "No timing" : `${c.s.toLocaleString("en-US")} seconds`}</p>${why}` +
       `<table class="tip-calls">${rows}</table><a href="${c.url}" target="_blank" rel="noopener">Open the PR</a>`;
   }
   function showTip(i) {
@@ -277,7 +326,7 @@ export function casesScene(THREE, host, data) {
     setTimeout(() => { showTip(i); stage.invalidate(); }, reduced() ? 0 : 600);
   });
 
-  /* For the page check: where a case's particle is on screen, relative to the stage. */
+  /* For the page check: where a case's tile is on screen, relative to the stage. */
   host.locate = (id) => { const i = cases.findIndex((c) => c.id === id); return i < 0 ? null : stage.project(where(i)); };
   host.dataset.particles = String(mesh.count);
   host.dataset.counts = JSON.stringify(counts);
