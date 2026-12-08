@@ -1,10 +1,12 @@
 /* Scene 1's timeline items, a drawing of PR #106's timeline in this page's own style, painted onto canvases for textures.
-   Everything is in CSS pixels at width W. The text comes from PR #106's data and the step list in the page. */
+   Everything is in whole CSS pixels at width W, so the scene can sit on the pixel grid and the text stays crisp.
+   The text comes from PR #106's data. */
 
 const FONT = '"Instrument Sans", system-ui, sans-serif';
 const C = { ink: "#011c3a", soft: "#47495b", muted: "#616579", line: "#e9eef3", fill: "#f6f8fa", red: "#b4401f" };
-const BADGE_X = 16, TEXT_X = 44, GAP = 14;
-export const RUN_Z = -70, RUN_INSET = 58;
+const BADGE_X = 16, TEXT_X = 52, GAP = 14;
+/* The workflow-run card sits right of the rail; its connectors run down at CONN_X, between the rail and the text. */
+const RUN_X = 26, CONN_X = 38;
 
 const font = (size, weight = 400) => `${weight} ${size}px ${FONT}`;
 
@@ -40,51 +42,55 @@ function text(ctx, lines, x, y, size, weight, color, lead = 1.4) {
   return y + lines.length * size * lead;
 }
 
-/* Each item: where it sits (x, y, w, h, z), when it appears (at, on the scene's clock), and how to paint itself.
-   node is the step in the page's list an item stands for; rows give a step its own part of an item. */
-export function layoutItems(measure, d, stamp, W) {
+/* Each item: where it sits (x, y, w, h), when it appears, and how to paint itself. node is the step in the page's
+   list an item stands for; rows give a step its own part of an item. All positions are whole pixels. */
+export function layoutItems(measure, d, W) {
   const items = [];
   let y = 0;
-  const add = (item) => { items.push({ x: 0, z: 0, ...item, y }); y += item.h + GAP; return items[items.length - 1]; };
+  const add = (item) => {
+    const it = { x: 0, ...item, h: Math.round(item.h), y };
+    items.push(it); y += it.h + GAP; return it;
+  };
   const lines = (s, width, size, weight) => { measure.font = font(size, weight); return wrap(measure, s, width); };
   const rowText = (s) => lines(s, W - TEXT_X, 14, 600);
-
-  /* A card in this page's style: white, a 1px edge, no header strip. */
   const card = (ctx, x, w, h) => { rounded(ctx, x + 0.5, 0.5, w - 1, h - 1, 12); ctx.fillStyle = "#fff"; ctx.fill(); ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.stroke(); };
 
   // What the change is.
   const title = lines(d.title, W - 32, 17, 600);
-  add({ key: "head", at: -1, w: W, h: 16 + 13 * 1.4 + 6 + title.length * 17 * 1.35 + 16, paint(ctx, it) {
+  const where = lines(`PR #${d.number} in ${d.repo}`, W - 32, 13, 400);
+  add({ key: "head", w: W, h: 16 + where.length * 13 * 1.4 + 6 + title.length * 17 * 1.35 + 16, paint(ctx, it) {
     card(ctx, 0, it.w, it.h);
-    const yy = text(ctx, [`PR #${d.number} in ${d.repo}`], 16, 16, 13, 400, C.muted);
+    const yy = text(ctx, where, 16, 16, 13, 400, C.muted);
     text(ctx, title, 16, yy + 6, 17, 600, C.ink, 1.35);
   } });
 
   // What happened before the label, in short.
+  const openedLines = lines(`The author opened it at ${d.opened} UTC.`, W - TEXT_X, 13, 400);
   const before = lines(`Then ${d.comments} comments and ${d.reviews} reviews from an automated account.`, W - TEXT_X, 13, 400);
-  add({ key: "opened", at: -1, badgeY: 11, w: W, h: Math.max(32, 2 + (1 + before.length) * 13 * 1.4 + 4), paint(ctx) {
+  add({ key: "opened", badgeY: 11, w: W, h: Math.max(32, 2 + (openedLines.length + before.length) * 13 * 1.4 + 4), paint(ctx) {
     badge(ctx, 11, "author");
-    const yy = text(ctx, [`The author opened it at ${d.opened} UTC.`], TEXT_X, 2, 13, 400, C.soft);
+    const yy = text(ctx, openedLines, TEXT_X, 2, 13, 400, C.soft);
     text(ctx, before, TEXT_X, yy, 13, 400, C.muted);
   } });
 
   // The author's label.
   const labelLines = rowText(`The author added the ${d.label} label`);
-  add({ key: "label", node: 0, at: 0, badgeY: 11, w: W, h: labelLines.length * 14 * 1.4 + 4 + 13 * 1.4 + 4, paint(ctx) {
+  add({ key: "label", node: 0, badgeY: 11, w: W, h: labelLines.length * 14 * 1.4 + 4 + 13 * 1.4 + 4, paint(ctx) {
     badge(ctx, 11, "author");
     const yy = text(ctx, labelLines, TEXT_X, 2, 14, 600, C.ink);
     text(ctx, [`${d.labelAt} UTC`], TEXT_X, yy + 4, 13, 400, C.muted);
   } });
 
-  // The workflow run, on a layer behind the page, because the pull request page does not show it.
-  const runW = W - RUN_INSET + 16;
+  // The workflow run, indented right of the rail, because the pull request page does not show it.
+  const runW = W - RUN_X;
   const runA = lines("Workflow run, started by the author\u2019s label", runW - 32, 14, 600);
   const runB = lines("Approve step signs in with a stored token of a second account", runW - 32, 14, 600);
-  const capH = 13 * 1.4, rowA = Math.max(24, runA.length * 14 * 1.4), rowB = Math.max(24, runB.length * 14 * 1.4);
-  const run = add({ key: "run", at: "gap", x: RUN_INSET, z: RUN_Z, w: runW, h: 14 + capH + 10 + rowA + 12 + rowB + 14, paint(ctx, it) {
+  const caption = lines("Not on the pull request page", runW - 32, 13, 400);
+  const capH = Math.round(caption.length * 13 * 1.4), rowA = Math.round(Math.max(24, runA.length * 14 * 1.4)), rowB = Math.round(Math.max(24, runB.length * 14 * 1.4));
+  const run = add({ key: "run", x: RUN_X, w: runW, h: 14 + capH + 10 + rowA + 12 + rowB + 14, paint(ctx, it) {
     rounded(ctx, 0.5, 0.5, it.w - 1, it.h - 1, 12); ctx.fillStyle = C.fill; ctx.fill();
     ctx.setLineDash([5, 4]); ctx.strokeStyle = "#a9b3c2"; ctx.lineWidth = 1; ctx.stroke(); ctx.setLineDash([]);
-    let yy = text(ctx, ["Not on the pull request page"], 16, 14, 13, 400, C.muted) + 10;
+    let yy = text(ctx, caption, 16, 14, 13, 400, C.muted) + 10;
     text(ctx, runA, 16, yy, 14, 600, C.ink);
     yy += rowA + 12;
     text(ctx, runB, 16, yy, 14, 600, C.ink);
@@ -94,8 +100,7 @@ export function layoutItems(measure, d, stamp, W) {
   // The approval.
   const apHead = lines("Another account approved it", W - TEXT_X - 28, 14, 600);
   const apBody = lines(`${d.approvedAfter} seconds after the label.`, W - TEXT_X - 28, 14, 400);
-  const apH = 12 + apHead.length * 14 * 1.4 + 2 + 13 * 1.4 + 8 + apBody.length * 14 * 1.4 + 12;
-  add({ key: "approval", node: 3, at: d.approvedAfter, badgeY: 21, w: W, h: apH, paint(ctx, it) {
+  add({ key: "approval", node: 3, badgeY: 21, w: W, h: 12 + apHead.length * 14 * 1.4 + 2 + 13 * 1.4 + 8 + apBody.length * 14 * 1.4 + 12, paint(ctx, it) {
     badge(ctx, 21, "other");
     card(ctx, TEXT_X, it.w - TEXT_X, it.h);
     let yy = text(ctx, apHead, TEXT_X + 14, 12, 14, 600, C.ink);
@@ -107,42 +112,58 @@ export function layoutItems(measure, d, stamp, W) {
   const mergedText = "Another account merged it", mergedAt = `${d.mergedAt} UTC`;
   measure.font = font(14, 600); const mw = measure.measureText(mergedText).width;
   measure.font = font(13); const oneLine = TEXT_X + mw + 10 + measure.measureText(mergedAt).width <= W;
-  add({ key: "merged", at: d.mergedAfter, badgeY: 13, w: W, h: oneLine ? 28 : 46, paint(ctx) {
+  add({ key: "merged", badgeY: 13, w: W, h: oneLine ? 28 : 46, paint(ctx) {
     badge(ctx, 13, "other");
     text(ctx, [mergedText], TEXT_X, 4, 14, 600, C.ink);
     if (oneLine) text(ctx, [mergedAt], TEXT_X + mw + 10, 5, 13, 400, C.muted);
     else text(ctx, [mergedAt], TEXT_X, 25, 13, 400, C.muted);
   } });
 
-  // The standard check and its result. The false-pass stamp is its own item so it can land on it.
-  const ckRow = lines("Approved by someone other than the author", W - 32 - 60, 14, 400);
-  const checks = add({ key: "checks", node: 4, at: d.mergedAfter + 1.2, w: W, h: 14 + 14 * 1.4 + 12 + 1 + 12 + ckRow.length * 14 * 1.4 + 14, paint(ctx, it) {
+  /* The last card, a plain table. Row 1 is what the standard check records, row 2 what the evidence shows, and a
+     line below says what that makes it. Rows 2 and the line are their own items so each can come in on its own. */
+  measure.font = font(14, 600);
+  const callW = Math.ceil(Math.max(measure.measureText("Pass").width, measure.measureText("Exception").width));
+  const rowLines = (s) => lines(s, W - 32 - callW - 16, 14, 400);
+  const r1 = rowLines("Standard check, approver is not the author");
+  const r2 = rowLines("What the evidence shows, the author\u2019s label set off the approval");
+  const verdict = lines("Recorded as Pass. The evidence supports Exception. That\u2019s a false pass.", W - 32, 14, 600);
+  const rowH = (ls) => Math.round(13 + ls.length * 14 * 1.4 + 13);
+  const h1 = rowH(r1), h2 = rowH(r2), h3 = Math.round(2 + verdict.length * 14 * 1.4 + 16);
+  const row = (ctx, ls, call, color) => {
+    text(ctx, ls, 16, 13, 14, 400, C.soft);
+    ctx.font = font(14, 600); ctx.fillStyle = color; ctx.textAlign = "right"; ctx.textBaseline = "top";
+    ctx.fillText(call, W - 16, 13); ctx.textAlign = "left";
+  };
+  const checks = add({ key: "checks", node: 4, w: W, h: h1 + h2 + h3, paint(ctx, it) {
     card(ctx, 0, it.w, it.h);
-    let yy = text(ctx, ["Standard check"], 16, 14, 14, 600, C.ink) + 12;
-    ctx.beginPath(); ctx.moveTo(0, yy + 0.5); ctx.lineTo(it.w, yy + 0.5); ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.stroke();
-    yy += 13;
-    text(ctx, ckRow, 16, yy, 14, 400, C.soft);
-    ctx.font = font(14, 600); ctx.fillStyle = C.ink; ctx.textAlign = "right"; ctx.fillText("Pass", it.w - 16, yy); ctx.textAlign = "left";
+    row(ctx, r1, "Pass", C.ink);
   } });
-  const stampText = stamp;
-  measure.font = font(15, 700);
-  const sw = measure.measureText(stampText).width + 28, sh = 34;
-  items.push({ key: "stamp", at: d.mergedAfter + 2, x: W - sw - 12, y: checks.y - sh / 2, z: 6, w: sw, h: sh, paint(ctx) {
-    rounded(ctx, 1, 1, sw - 2, sh - 2, 8); ctx.fillStyle = "#fff"; ctx.fill(); ctx.strokeStyle = C.red; ctx.lineWidth = 2; ctx.stroke();
-    ctx.font = font(15, 700); ctx.fillStyle = C.red; ctx.textBaseline = "middle"; ctx.fillText(stampText, 14, sh / 2 + 0.5);
+  items.push({ key: "row2", x: 0, y: checks.y + h1, w: W, h: h2, layer: 1, paint(ctx) {
+    ctx.fillStyle = C.line; ctx.fillRect(1, 0, W - 2, 1);
+    row(ctx, r2, "Exception", C.red);
+  } });
+  items.push({ key: "verdict", x: 0, y: checks.y + h1 + h2, w: W, h: h3, layer: 1, paint(ctx) {
+    text(ctx, verdict, 16, 2, 14, 600, C.red);
   } });
 
-  return { items, height: y - GAP, width: W + 16 };
+  /* The connectors, as right-angle paths in the same pixels: out of the label's dot and down into the run card's
+     top, then out of its bottom and back into the approval's dot. The rail runs straight through every dot. */
+  const dot = (key) => { const it = items.find((i) => i.key === key); return [BADGE_X, it.y + it.badgeY]; };
+  const [, labelY] = dot("label"), [, approvalY] = dot("approval");
+  const paths = {
+    rail: [dot("opened"), dot("label"), dot("approval"), dot("merged")],
+    wireIn: [[BADGE_X, labelY], [CONN_X, labelY], [CONN_X, run.y]],
+    wireOut: [[CONN_X, run.y + run.h], [CONN_X, approvalY], [BADGE_X, approvalY]],
+  };
+  return { items, paths, height: y - GAP, width: W };
 }
 
 /* Paint one item into a canvas at ratio r (device pixels per CSS pixel). */
 export function paintItem(item, r) {
   const canvas = document.createElement("canvas");
-  canvas.width = Math.ceil(item.w * r); canvas.height = Math.ceil(item.h * r);
+  canvas.width = Math.round(item.w * r); canvas.height = Math.round(item.h * r);
   const ctx = canvas.getContext("2d");
   ctx.scale(r, r);
   item.paint(ctx, item);
   return canvas;
 }
-
-export const BADGE = { x: BADGE_X };
