@@ -17,7 +17,8 @@ TAB_COLUMNS = (("Standard check", ("standard_test",)),
                ("AI agent", ("agent_call_run1", "agent_call_run2", "agent_call_run3")))
 TAB_COUNTS = [[0, 0], [17, 3], [16, 6], [17, 0]]   # caught of the 17, flagged of the 60 real reviews
 LANE = {"E": "E", "P": "R", "H": "R", "C": "C"}
-CONFIG_COUNTS = [[0, 0], [0, 2], [0, 0], [8, 2]]   # missing evidence, exception on the 10 config cases, per tab
+CALLS = ("Pass", "Missing evidence", "Exception")
+CONFIG_COUNTS = [{"Pass": 10}, {"Pass": 8, "Exception": 2}, {"Pass": 10}, {"Missing evidence": 8, "Exception": 2}]  # per tab
 
 
 def page_data() -> dict:
@@ -82,15 +83,16 @@ class SceneData(unittest.TestCase):
             self.assertEqual(sum(c["lane"] == "R" and flags(c, tab) for c in self.cases), flagged, tab)
 
     def test_config_lane_counts_per_tab(self):
-        """The config lane's live count reports each method's calls, read straight from results.csv."""
-        config = [r for r in self.results.values() if r["case_id"] in {c["id"] for c in self.cases if c["lane"] == "C"}]
+        """The config lane lists only the calls each method made, read straight from results.csv, and they add up to 10."""
+        config_ids = {c["id"] for c in self.cases if c["lane"] == "C"}
+        config = [r for r in self.results.values() if r["case_id"] in config_ids]
         self.assertEqual(len(config), 10)
-        for tab, (_, columns) in enumerate(TAB_COLUMNS):
-            calls = [r[columns[0]] for r in config]
-            counts = [calls.count("Missing evidence"), calls.count("Exception")]
-            self.assertEqual(counts, CONFIG_COUNTS[tab], TAB_COLUMNS[tab][0])
-            page = [sum(c["lane"] == "C" and c["calls"][tab] == call for c in self.cases) for call in ("Missing evidence", "Exception")]
-            self.assertEqual(page, CONFIG_COUNTS[tab], TAB_COLUMNS[tab][0])
+        for tab, (name, columns) in enumerate(TAB_COLUMNS):
+            from_csv = {call: n for call in CALLS if (n := sum(r[columns[0]] == call for r in config))}
+            from_page = {call: n for call in CALLS if (n := sum(c["lane"] == "C" and c["calls"][tab] == call for c in self.cases))}
+            self.assertEqual(from_csv, CONFIG_COUNTS[tab], name)
+            self.assertEqual(from_page, CONFIG_COUNTS[tab], name)
+            self.assertEqual(sum(from_page.values()), 10, name)
 
     def test_ai_agent_config_calls_and_disputed(self):
         config = {c["id"]: c for c in self.cases if c["lane"] == "C"}

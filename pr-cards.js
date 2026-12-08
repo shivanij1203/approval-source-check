@@ -126,7 +126,7 @@ export function layoutItems(measure, d, W) {
   const rowLines = (s) => lines(s, W - 32 - callW - 16, 14, 400);
   const r1 = rowLines("Standard check, approver is not the author");
   const r2 = rowLines("What the evidence shows, the author\u2019s label set off the approval");
-  const verdict = lines("Recorded as Pass. The evidence supports Exception. That\u2019s a false pass.", W - 32, 14, 600);
+  const verdict = lines("Recorded as Pass. The evidence supports Exception. That\u2019s a false\u00a0pass.", W - 32, 14, 600);
   const rowH = (ls) => Math.round(13 + ls.length * 14 * 1.4 + 13);
   const h1 = rowH(r1), h2 = rowH(r2), h3 = Math.round(2 + verdict.length * 14 * 1.4 + 16);
   const row = (ctx, ls, call, color) => {

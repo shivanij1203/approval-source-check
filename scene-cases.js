@@ -191,11 +191,13 @@ export function casesScene(THREE, host, data) {
     write();
   }
 
-  /* The config lane reports the method's calls on its cases, from results.csv through the case data. */
+  /* The config lane reports the method's calls on its cases, from results.csv through the case data: only the calls
+     the method made, in a fixed order, each number kept on a line with its word. */
+  const CALLS = ["Pass", "Missing evidence", "Exception"];
   function configCount(m) {
     const config = cases.filter((c) => c.lane === "C");
-    const n = (call) => config.filter((c) => c.calls[m] === call).length;
-    return `${n("Missing evidence")}\u00a0missing evidence, ${n("Exception")}\u00a0exception`;  // keep each number with its word
+    return CALLS.map((call) => [config.filter((c) => c.calls[m] === call).length, call.toLowerCase()])
+      .filter(([n]) => n > 0).map(([n, call]) => `${n}\u00a0${call}`).join(", ");
   }
 
   function select(m, animate) {
